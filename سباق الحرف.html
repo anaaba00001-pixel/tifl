@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سباق الكلمات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        
+        /* CSS Variables based on the provided color palette */
+        :root {
+            --primary-color: #667EEA;
+            --secondary-color: #E0F7FA;
+            --text-color: #333;
+            --sub-text-color: #555;
+            --card-bg: #FFFFFF;
+            --shadow-light: rgba(0,0,0,0.08);
+            --shadow-hover: rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #B3E0F2 100%);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px var(--shadow-light);
+        }
+
+        .title-box {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            padding: 0.5rem 1rem;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.4);
+            margin-bottom: 2rem;
+        }
+
+        .title-box h1 {
+            color: var(--primary-color);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: var(--sub-text-color);
+        }
+
+        .game-info div {
+            flex-grow: 1;
+            text-align: center;
+            background: #f0f0f0;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+        }
+
+        .letters-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--secondary-color);
+            border-radius: 1rem;
+        }
+        
+        .shuffled-letter {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            padding: 0.5rem 0.75rem;
+            background: var(--card-bg);
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 4px var(--shadow-light);
+            user-select: none;
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .shuffled-letter:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 6px var(--shadow-hover);
+        }
+
+        .word-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1.25rem;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            direction: rtl; /* For Arabic input */
+        }
+
+        .button {
+            padding: 0.75rem 2rem;
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            font-weight: bold;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background 0.3s ease, color 0.3s ease;
+            user-select: none;
+            width: 100%;
+        }
+
+        .button:hover {
+            background: var(--primary-color);
+            color: var(--card-bg);
+            box-shadow: 0 4px 6px rgba(102, 126, 234, 0.4);
+        }
+
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border: 2px solid var(--primary-color);
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message-box button {
+            background: var(--primary-color);
+            color: var(--card-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .message-box button:hover {
+            background: #5067d0;
+        }
+
+        /* Responsive styles for smaller screens */
+        @media (max-width: 640px) {
+            .container {
+                padding: 1rem;
+            }
+            .shuffled-letter {
+                font-size: 1.5rem;
+            }
+            .game-info {
+                flex-direction: column;
+            }
+            .game-info div {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body dir="rtl">
+    <div class="container">
+        <div class="title-box">
+            <h1 class="text-3xl font-bold">سباق الكلمات</h1>
+        </div>
+
+        <div class="game-info">
+            <div>الكلمات المتبقية: <span id="words-left">5</span></div>
+            <div>الوقت المتبقي: <span id="time-remaining">60</span> ثانية</div>
+        </div>
+
+        <div id="letters-area" class="letters-container">
+            <!-- Shuffled letters will appear here -->
+        </div>
+
+        <input type="text" id="word-input" class="word-input" placeholder="اكتب الكلمة هنا...">
+        
+        <button id="start-button" class="button">ابدأ السباق</button>
+    </div>
+
+    <div id="message-box" class="message-box">
+        <h2 class="text-2xl font-bold" id="message-title"></h2>
+        <p id="message-text"></p>
+        <button id="close-message-button">موافق</button>
+    </div>
+
+    <script>
+        const lettersArea = document.getElementById('letters-area');
+        const wordInput = document.getElementById('word-input');
+        const startButton = document.getElementById('start-button');
+        const wordsLeftSpan = document.getElementById('words-left');
+        const timeRemainingSpan = document.getElementById('time-remaining');
+        const messageBox = document.getElementById('message-box');
+        const messageTitle = document.getElementById('message-title');
+        const messageText = document.getElementById('message-text');
+        const closeMessageButton = document.getElementById('close-message-button');
+
+        let words = ['كتاب', 'قلم', 'بحر', 'شمس', 'قمر', 'سماء', 'جبل', 'نهر', 'شجرة', 'وردة', 'وجه', 'مياه', 'سهل'];
+        let currentWord = '';
+        let time = 60; // Set the game duration to 60 seconds
+        let timerInterval;
+        let gameRunning = false;
+        let wordsCompleted = 0;
+
+        // Shuffle an array
+        const shuffleArray = (array) => {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        };
+
+        // Display a new word to the user
+        const displayNewWord = () => {
+            if (words.length === 0) {
+                endGame();
+                return;
+            }
+
+            // Select a random word and remove it from the list
+            const wordIndex = Math.floor(Math.random() * words.length);
+            currentWord = words[wordIndex];
+            words.splice(wordIndex, 1);
+
+            // Shuffle the letters and display them
+            const shuffledLetters = shuffleArray(currentWord.split(''));
+            lettersArea.innerHTML = shuffledLetters.map(letter => `<span class="shuffled-letter">${letter}</span>`).join('');
+            wordInput.value = '';
+
+            wordsLeftSpan.textContent = words.length;
+        };
+
+        // Start the timer
+        const startTimer = () => {
+            timerInterval = setInterval(() => {
+                time--;
+                timeRemainingSpan.textContent = time;
+                if (time <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        };
+
+        // Check the user's input
+        const checkInput = () => {
+            if (wordInput.value === currentWord) {
+                wordsCompleted++;
+                displayNewWord();
+            }
+        };
+
+        // Start the game
+        const startGame = () => {
+            if (gameRunning) return;
+            gameRunning = true;
+            wordsCompleted = 0;
+            time = 60;
+            words = ['كتاب', 'قلم', 'بحر', 'شمس', 'قمر', 'سماء', 'جبل', 'نهر', 'شجرة', 'وردة', 'وجه', 'مياه', 'سهل'];
+            
+            startButton.textContent = 'السباق جارٍ...';
+            startButton.disabled = true;
+            wordInput.disabled = false;
+            wordInput.focus();
+            timeRemainingSpan.textContent = time;
+
+            displayNewWord();
+            startTimer();
+        };
+
+        // End the game
+        const endGame = () => {
+            gameRunning = false;
+            clearInterval(timerInterval);
+            wordInput.disabled = true;
+            startButton.textContent = 'ابدأ سباقاً جديداً';
+            startButton.disabled = false;
+            lettersArea.innerHTML = '';
+
+            showMessage('انتهى السباق!', `لقد أكملت ${wordsCompleted} كلمة في ${60 - time} ثانية.`);
+        };
+        
+        // Show a custom message box
+        const showMessage = (title, text) => {
+            messageTitle.textContent = title;
+            messageText.textContent = text;
+            messageBox.style.display = 'flex';
+        };
+
+        // Event listeners
+        startButton.addEventListener('click', startGame);
+        wordInput.addEventListener('input', checkInput);
+        closeMessageButton.addEventListener('click', () => {
+            messageBox.style.display = 'none';
+        });
+
+        // Initial message on page load
+        window.onload = () => {
+            showMessage('مرحباً بك في سباق الكلمات!', 'كوّن الكلمة الصحيحة من الحروف المبعثرة في أسرع وقت ممكن. لديك 60 ثانية لإكمال أكبر عدد من الكلمات.');
+        };
+    </script>
+</body>
+</html>

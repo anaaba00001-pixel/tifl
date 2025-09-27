@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أكمل المتوالية</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --play-btn-start: #ff6b6b;
+            --play-btn-end: #ee5a52;
+            --correct-color: #4ecdc4;
+            --incorrect-color: #dc3545;
+            --card-color: rgba(255, 255, 255, 0.95);
+            --hover-border-color: #ff6b6b;
+            --text-color: #212121;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            overflow: hidden;
+            color: white;
+        }
+
+        .game-container {
+            background: var(--card-color);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 800px;
+            min-height: 600px;
+            animation: bounceIn 1s;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounceIn {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        h1 {
+            font-size: 3.5em;
+            color: white;
+            text-shadow: 3px 3px 5px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 2.5em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+        }
+
+        p {
+            font-size: 1.2em;
+            color: var(--text-color);
+            margin: 10px 0 20px;
+            font-weight: bold;
+        }
+
+        .play-btn {
+            padding: 15px 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(45deg, var(--play-btn-start), var(--play-btn-end));
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+            text-decoration: none; /* لإزالة الخط تحت الرابط */
+            display: inline-block; /* لجعله يتصرف كزر */
+        }
+
+        .play-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            background: linear-gradient(45deg, var(--play-btn-end), var(--play-btn-start));
+        }
+        
+        /* Explanation Screen */
+        .explanation-sequence, .sequence-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .number-box {
+            background-color: var(--card-color);
+            color: var(--text-color);
+            font-size: 2.5em;
+            font-weight: bold;
+            border-radius: 15px;
+            padding: 10px 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease-in-out, border-color 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .number-box.correct {
+            animation: correctAnim 0.5s forwards;
+        }
+        
+        .number-box.incorrect {
+            animation: shake 0.5s;
+            background-color: var(--incorrect-color);
+        }
+
+        .plus-sign {
+            font-size: 2em;
+            color: white;
+            font-weight: bold;
+            opacity: 0;
+            animation: slideIn 1s forwards;
+            animation-delay: 1.5s;
+        }
+
+        .plus-sign.second {
+            animation-delay: 2.5s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes correctAnim {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); background-color: var(--correct-color); color: #fff; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        .options-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .option-button {
+            padding: 15px 30px;
+            font-size: 1.5em;
+            background: var(--card-color);
+            color: var(--text-color);
+            border: 3px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-button:hover {
+            transform: translateY(-2px);
+            border-color: var(--hover-border-color);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .feedback-message {
+            margin-top: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            min-height: 2em;
+            color: var(--correct-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div id="intro-screen" class="screen active">
+            <h1>أكمل المتوالية</h1>
+            <p style="color:white; text-shadow: 1px 1px 3px rgba(0,0,0,0.6);">مرحباً بأصدقائنا الصغار في عالم الأرقام المدهش!</p>
+            <button onclick="showExplanation()" class="play-btn">ابدأ اللعب</button>
+            <a href="math_home.html" class="play-btn" style="margin-top: 1.5rem;">العودة للقائمة الرئيسية</a>
+        </div>
+
+        <div id="explanation-screen" class="screen">
+            <h2 style="color:var(--text-color); text-shadow:none;">لنكتشف النمط معاً!</h2>
+            <div id="explanation-sequence" class="explanation-sequence">
+                <span class="number-box">2</span>
+                <span class="plus-sign">+2</span>
+                <span class="number-box">4</span>
+                <span class="plus-sign second">+2</span>
+                <span class="number-box">6</span>
+            </div>
+            <p>في كل مرة، نضيف رقم 2. 2 + 2 = 4، و 4 + 2 = 6. إذاً، ما هو الرقم التالي؟</p>
+            <button onclick="startGame()" class="play-btn">هيا بنا نلعب!</button>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <h2 id="question-text" style="color:var(--text-color); text-shadow:none;">انظر جيداً إلى هذه الأرقام. ما هو الرقم الذي يكمل المتوالية؟</h2>
+            <div id="sequence-container" class="sequence-container">
+                </div>
+            <div id="options-container" class="options-container">
+                </div>
+            <p id="feedback-message" class="feedback-message"></p>
+        </div>
+
+        <div id="end-screen" class="screen">
+            <h1 style="text-shadow:none; color:var(--text-color)">تهانينا!</h1>
+            <p style="color:var(--text-color);">لقد أثبت أن لديك عقلاً لامعاً! أنت بطل الأرقام!</p>
+            <button onclick="restartGame()" class="play-btn">العب مرة أخرى</button>
+            <a href="math_home.html" class="play-btn" style="margin-top: 1.5rem;">العودة للقائمة الرئيسية</a>
+        </div>
+    </div>
+
+    <script>
+        // Game data and levels
+        const levels = [
+            { sequence: [1, 2, 3, null], answer: 4, options: [4, 5, 6] },
+            { sequence: [10, 9, 8, null], answer: 7, options: [6, 7, 8] },
+            { sequence: [5, 10, 15, null], answer: 20, options: [18, 20, 22] },
+            { sequence: [1, 3, 5, null], answer: 7, options: [6, 7, 8] },
+            { sequence: [10, 8, 6, null], answer: 4, options: [3, 4, 5] },
+            { sequence: [3, 6, 9, null], answer: 12, options: [10, 11, 12] },
+            { sequence: [25, 20, 15, null], answer: 10, options: [10, 5, 12] },
+            { sequence: [20, 30, 40, null], answer: 50, options: [45, 50, 60] },
+            { sequence: [7, 6, 5, null], answer: 4, options: [3, 4, 5] },
+            { sequence: [4, 8, 12, null], answer: 16, options: [15, 16, 18] },
+            { sequence: [1, 2, 1, 2, null], answer: 1, options: [1, 2, 3] },
+            { sequence: [11, 13, 15, null], answer: 17, options: [16, 17, 18] },
+            { sequence: [2, 4, 6, null], answer: 8, options: [7, 8, 9] },
+        ];
+
+        let currentLevel = 0;
+
+        // Get screen elements
+        const introScreen = document.getElementById('intro-screen');
+        const explanationScreen = document.getElementById('explanation-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const sequenceContainer = document.getElementById('sequence-container');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackMessage = document.getElementById('feedback-message');
+        
+        // Show a specific screen
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Show the explanation screen with animation
+        window.showExplanation = function() {
+            showScreen('explanation-screen');
+        }
+
+        // Start the game
+        window.startGame = function() {
+            showScreen('game-screen');
+            loadLevel(currentLevel);
+        }
+
+        // Load a specific level from the levels array
+        function loadLevel(levelIndex) {
+            if (levelIndex >= levels.length) {
+                showScreen('end-screen');
+                return;
+            }
+            
+            const level = levels[levelIndex];
+            sequenceContainer.innerHTML = '';
+            optionsContainer.innerHTML = '';
+            feedbackMessage.textContent = '';
+            feedbackMessage.className = 'feedback-message';
+
+            level.sequence.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.classList.add('number-box');
+                if (item === null) {
+                    itemElement.textContent = '?';
+                    itemElement.classList.add('missing-box');
+                } else {
+                    itemElement.textContent = item;
+                }
+                sequenceContainer.appendChild(itemElement);
+            });
+
+            level.options.forEach(option => {
+                const button = document.createElement('button');
+                button.classList.add('option-button');
+                button.textContent = option;
+                button.onclick = () => checkAnswer(option, level.answer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Check the player's answer
+        function checkAnswer(selectedAnswer, correctAnswer) {
+            const missingBox = document.querySelector('.missing-box');
+            if (selectedAnswer === correctAnswer) {
+                // Correct answer
+                missingBox.textContent = correctAnswer;
+                missingBox.classList.add('correct');
+                feedbackMessage.textContent = "إجابة رائعة! أنت عبقري صغير!";
+                feedbackMessage.style.color = "var(--correct-color)";
+                
+                setTimeout(() => {
+                    currentLevel++;
+                    loadLevel(currentLevel);
+                }, 1500);
+                
+            } else {
+                // Incorrect answer
+                missingBox.classList.add('incorrect');
+                feedbackMessage.textContent = "أوه... لا بأس. حاول مرة أخرى!";
+                feedbackMessage.style.color = "var(--incorrect-color)";
+
+                setTimeout(() => {
+                    missingBox.classList.remove('incorrect');
+                }, 500);
+            }
+        }
+
+        // Restart the game from the beginning
+        window.restartGame = function() {
+            currentLevel = 0;
+            showScreen('intro-screen');
+        }
+
+        // Initialize the game on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            showScreen('intro-screen');
+        });
+    </script>
+</body>
+</html>

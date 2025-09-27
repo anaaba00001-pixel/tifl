@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة الذاكرة</title>
+    <style>
+        /* التنسيق الجديد */
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to right, #6dd5ed, #2193b0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+            text-align: center;
+        }
+
+        .container {
+            background-color: white; /* الصندوق الأبيض */
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            max-width: 800px;
+            width: 90%;
+            transition: all 0.5s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1.game-title {
+            font-size: 3em;
+            color: #2193b0;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            padding: 15px;
+            width: 100%;
+        }
+
+        .card {
+            width: 100px;
+            height: 100px;
+            background-color: #ffeaa7; /* لون ظهر البطاقة */
+            color: #d63031; /* لون نص الحرف */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5em; /* حجم الخط للحروف على ظهر البطاقة */
+            border-radius: 15px;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease-out, box-shadow 0.3s ease-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em; /* تم تصغير حجم الخط للكلمات */
+            border-radius: 15px;
+        }
+
+        .card-front {
+            background-color: #fff;
+            color: #ffc43d; /* لون نص الكلمة */
+            font-size: 1.5em; /* تم تصغير حجم الخط للكلمات على وجه البطاقة */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            transform: rotateY(180deg);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-back {
+            background-color: #ffeaa7;
+        }
+        
+        .game-info {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 1.2em;
+            color: #333; /* لون نص داكن */
+        }
+
+        .game-info p {
+            margin: 5px 0;
+        }
+
+        #restart-btn {
+            padding: 15px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 10px;
+            background-color: #ff6b6b;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            margin-top: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        #restart-btn:hover {
+            background-color: #ff4757;
+            transform: translateY(-3px);
+        }
+
+        #message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="game-title">لعبة الذاكرة بالحروف</h1>
+
+        <div class="game-container">
+            <!-- Cards will be dynamically added here -->
+        </div>
+
+        <div class="game-info">
+            <p>عدد المحاولات: <span id="moves-count">0</span></p>
+            <button id="restart-btn">إعادة اللعب</button>
+        </div>
+    </div>
+
+    <div id="message-box">
+        <p id="message-text"></p>
+        <button onclick="document.getElementById('message-box').style.display='none'">إغلاق</button>
+    </div>
+
+    <script>
+        const cardsData = [
+            { letter: 'أ', word: 'أرنب' },
+            { letter: 'ب', word: 'بطة' },
+            { letter: 'ت', word: 'تفاح' },
+            { letter: 'ث', word: 'ثعبان' },
+            { letter: 'ج', word: 'جمل' },
+            { letter: 'ح', word: 'حصان' },
+            { letter: 'خ', word: 'خروف' },
+            { letter: 'د', word: 'دب' },
+            { letter: 'ر', word: 'رمان' },
+            { letter: 'ز', word: 'زرافة' }
+        ];
+
+        const gameContainer = document.querySelector('.game-container');
+        const movesCountElement = document.getElementById('moves-count');
+        const restartButton = document.getElementById('restart-btn');
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+        let moves = 0;
+        let matchedPairs = 0;
+
+        function showMessage(text) {
+            messageText.textContent = text;
+            messageBox.style.display = 'block';
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function createCards() {
+            const allCards = [];
+            cardsData.forEach(pair => {
+                allCards.push({ value: pair.letter, type: 'letter' });
+                allCards.push({ value: pair.word, type: 'word', letter: pair.letter });
+            });
+
+            shuffle(allCards);
+
+            gameContainer.innerHTML = '';
+            allCards.forEach(cardData => {
+                const cardElement = document.createElement('div');
+                cardElement.classList.add('card');
+                cardElement.innerHTML = `
+                    <div class="card-front">${cardData.value}</div>
+                    <div class="card-back"></div>
+                `;
+                cardElement.dataset.type = cardData.type;
+                cardElement.dataset.value = cardData.value;
+                cardElement.dataset.letter = cardData.letter || cardData.value;
+                cardElement.addEventListener('click', flipCard);
+                gameContainer.appendChild(cardElement);
+            });
+        }
+
+        function flipCard() {
+            if (lockBoard) return;
+            if (this === firstCard) return;
+
+            this.classList.add('flipped');
+            
+            if (!firstCard) {
+                firstCard = this;
+                return;
+            }
+
+            secondCard = this;
+            moves++;
+            movesCountElement.textContent = moves;
+
+            checkForMatch();
+        }
+
+        function checkForMatch() {
+            const isMatch = (firstCard.dataset.letter === secondCard.dataset.letter);
+
+            isMatch ? disableCards() : unflipCards();
+        }
+
+        function disableCards() {
+            firstCard.removeEventListener('click', flipCard);
+            secondCard.removeEventListener('click', flipCard);
+
+            matchedPairs++;
+            if (matchedPairs === cardsData.length) {
+                setTimeout(() => {
+                    showMessage(`مبروك! لقد فزت في ${moves} محاولة.`);
+                }, 500);
+            }
+
+            resetBoard();
+        }
+
+        function unflipCards() {
+            lockBoard = true;
+
+            setTimeout(() => {
+                firstCard.classList.remove('flipped');
+                secondCard.classList.remove('flipped');
+                resetBoard();
+            }, 1000);
+        }
+
+        function resetBoard() {
+            [firstCard, secondCard, lockBoard] = [null, null, false];
+        }
+
+        function restartGame() {
+            matchedPairs = 0;
+            moves = 0;
+            movesCountElement.textContent = 0;
+            resetBoard();
+            createCards();
+        }
+
+        restartButton.addEventListener('click', restartGame);
+
+        // Start the game for the first time
+        createCards();
+    </script>
+</body>
+</html>

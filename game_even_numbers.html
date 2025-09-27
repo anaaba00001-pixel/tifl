@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قفز على الأعداد الزوجية</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+            direction: rtl;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+        }
+
+        .intro-content {
+            display: block;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .intro-content h1 {
+            font-size: 3rem;
+        }
+
+        .intro-content p {
+            font-size: 1.5rem;
+            line-height: 1.8;
+        }
+
+        .game-content {
+            display: none;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        #game-info {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #score {
+            color: #ff9800;
+            font-weight: bold;
+        }
+
+        #lives {
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+        
+        /* Flexbox لتنظيم الأزرار بجانب بعضها */
+        #game-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            margin-right: auto;
+            margin-left: auto;
+            max-width: 400px;
+        }
+
+        .grid-item {
+            background-color: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+        }
+
+        .grid-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .grid-item.correct {
+            background-color: #4CAF50;
+            color: white;
+            border-color: #388E3C;
+            animation: bounce 0.5s ease;
+        }
+
+        .grid-item.incorrect {
+            background-color: #F44336;
+            color: white;
+            border-color: #D32F2F;
+            animation: shake 0.5s ease;
+        }
+
+        #end-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.6);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+            color: white;
+            display: none;
+        }
+
+        #end-screen h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .win-message {
+            color: #4CAF50;
+        }
+
+        .lose-message {
+            color: #f44336;
+        }
+
+        #end-screen p {
+            font-size: 1.5rem;
+        }
+        
+        /* أزرار اللعب */
+        .btn {
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ألوان الأزرار المخصصة */
+        .start-btn, .restart-btn {
+            background: #4CAF50;
+        }
+        .start-btn:hover, .restart-btn:hover {
+            background: #45a049;
+        }
+        .exit-btn {
+            background: #f44336;
+        }
+        .exit-btn:hover {
+            background: #d32f2f;
+        }
+        .replay-btn {
+            background: #00BCD4;
+        }
+        .replay-btn:hover {
+            background: #00ACC1;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25%, 75% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div id="intro-content" class="intro-content">
+            <h1>مرحباً بك!</h1>
+            <p>انقر فقط على الأعداد الزوجية.<br> لديك 3 محاولات.</p>
+            <button class="btn start-btn" onclick="startGame()">ابدأ اللعبة</button>
+        </div>
+
+        <div id="game-content" class="game-content">
+            <h1>انقر على الأعداد الزوجية</h1>
+            <div id="game-info">
+                <div id="game-buttons">
+                    <button class="btn restart-btn" onclick="restartGame()">إعادة البدء</button>
+                    <button class="btn exit-btn" onclick="goBackToHome()">خروج</button>
+                </div>
+                <div>النقاط: <span id="score">0</span></div>
+                <div>المحاولات: <span id="lives">3</span></div>
+            </div>
+            <div class="game-grid" id="game-grid"></div>
+        </div>
+    </div>
+
+    <div id="end-screen" class="hidden">
+        <h2 id="end-message"></h2>
+        <p id="final-score"></p>
+        <button class="btn replay-btn" onclick="resetGame()">العب مرة أخرى</button>
+    </div>
+
+    <script>
+        const introContent = document.getElementById('intro-content');
+        const gameContent = document.getElementById('game-content');
+        const gameGrid = document.getElementById('game-grid');
+        const scoreDisplay = document.getElementById('score');
+        const livesDisplay = document.getElementById('lives');
+        const endScreen = document.getElementById('end-screen');
+        const endMessage = document.getElementById('end-message');
+        const finalScore = document.getElementById('final-score');
+
+        let score = 0;
+        let lives = 3;
+        let numbersCount = 9;
+        let correctGuesses = 0;
+
+        function isEven(number) {
+            return number % 2 === 0;
+        }
+
+        function generateNumbers() {
+            gameGrid.innerHTML = '';
+            correctGuesses = 0;
+            const numbers = new Set();
+            while (numbers.size < numbersCount) {
+                numbers.add(Math.floor(Math.random() * 10) + 1);
+            }
+
+            numbers.forEach(number => {
+                const gridItem = document.createElement('div');
+                gridItem.classList.add('grid-item');
+                gridItem.textContent = number;
+
+                if (isEven(number)) {
+                    correctGuesses++;
+                    gridItem.addEventListener('click', handleCorrectClick);
+                } else {
+                    gridItem.addEventListener('click', handleIncorrectClick);
+                }
+                gameGrid.appendChild(gridItem);
+            });
+        }
+
+        function handleCorrectClick(event) {
+            const clickedItem = event.target;
+            clickedItem.classList.add('correct');
+            clickedItem.removeEventListener('click', handleCorrectClick);
+            clickedItem.removeEventListener('click', handleIncorrectClick);
+
+            score++;
+            scoreDisplay.textContent = score;
+
+            correctGuesses--;
+            if (correctGuesses === 0) {
+                setTimeout(generateNumbers, 500);
+            }
+        }
+
+        function handleIncorrectClick(event) {
+            const clickedItem = event.target;
+            clickedItem.classList.add('incorrect');
+            lives--;
+            livesDisplay.textContent = lives;
+
+            if (lives === 0) {
+                setTimeout(endGame, 500);
+            }
+        }
+
+        function startGame() {
+            introContent.style.display = 'none';
+            gameContent.style.display = 'block';
+            score = 0;
+            lives = 3;
+            scoreDisplay.textContent = score;
+            livesDisplay.textContent = lives;
+            generateNumbers();
+        }
+
+        function endGame() {
+            endScreen.style.display = 'block';
+            if (lives === 0) {
+                endMessage.textContent = 'انتهت اللعبة!';
+                endMessage.classList.add('lose-message');
+            } else {
+                endMessage.textContent = 'فزت!';
+                endMessage.classList.add('win-message');
+            }
+            finalScore.textContent = `نقاطك النهائية: ${score}`;
+        }
+
+        function resetGame() {
+            endScreen.style.display = 'none';
+            introContent.style.display = 'block';
+            gameContent.style.display = 'none';
+            score = 0;
+            lives = 3;
+            scoreDisplay.textContent = score;
+            livesDisplay.textContent = lives;
+        }
+
+        function restartGame() {
+            startGame();
+        }
+		
+function goBackToHome() {
+    window.location.href = "math_home.html";
+}
+    </script>
+</body>
+</html>

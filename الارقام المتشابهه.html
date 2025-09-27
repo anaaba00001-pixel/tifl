@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة ذاكرة الأعداد</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+            direction: rtl;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 90%;
+            position: relative;
+        }
+
+        .intro-content {
+            display: block;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .intro-content h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .intro-content p {
+            font-size: 1.5rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .game-content {
+            display: none;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        #game-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.5rem;
+        }
+
+        #score {
+            color: #ff9800;
+            font-weight: bold;
+        }
+        
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px auto;
+        }
+
+        .card {
+            background-color: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            height: 100px;
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.6s ease;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            border-radius: 10px;
+        }
+
+        .card-front {
+            background: linear-gradient(45deg, #2196F3, #00BCD4);
+            color: #fff;
+        }
+
+        .card-back {
+            background-color: #fff;
+            color: #333;
+            transform: rotateY(180deg);
+        }
+
+        .card.match {
+            transform: scale(1.05);
+            animation: matchFade 1s forwards;
+        }
+
+        .win-message {
+            color: #4CAF50;
+            font-size: 2rem;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 1s;
+        }
+
+        #end-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.6);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+            color: white;
+            display: none;
+            text-align: center;
+        }
+
+        #end-screen h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .start-btn {
+            background: #4CAF50;
+        }
+        .start-btn:hover {
+            background: #45a049;
+        }
+        .replay-btn {
+            background: #00BCD4;
+        }
+        .replay-btn:hover {
+            background: #00ACC1;
+        }
+        .exit-btn {
+            background: #f44336;
+        }
+        .exit-btn:hover {
+            background: #d32f2f;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes matchFade {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div id="intro-content" class="intro-content">
+            <h1>ذاكرة الأعداد</h1>
+            <p>
+                جد أزواج الأرقام المتطابقة.
+                <br>
+                لنبدأ التحدي!
+            </p>
+            <button class="btn start-btn" onclick="startGame()">ابدأ اللعبة</button>
+        </div>
+
+        <div id="game-content" class="game-content">
+            <h1>لعبة ذاكرة الأعداد</h1>
+            <div id="game-info">
+                <div>المحاولات: <span id="attempts">0</span></div>
+            </div>
+            
+            <div id="memory-grid" class="memory-grid"></div>
+        </div>
+    </div>
+
+    <div id="end-screen">
+        <h2 id="end-message"></h2>
+        <p id="final-attempts"></p>
+        <button class="btn replay-btn" onclick="resetGame()">العب مرة أخرى</button>
+        <a href="math_home.html" class="btn exit-btn">خروج</a>
+    </div>
+
+    <script>
+        const introContent = document.getElementById('intro-content');
+        const gameContent = document.getElementById('game-content');
+        const attemptsDisplay = document.getElementById('attempts');
+        const memoryGrid = document.getElementById('memory-grid');
+        const endScreen = document.getElementById('end-screen');
+        const endMessage = document.getElementById('end-message');
+        const finalAttempts = document.getElementById('final-attempts');
+
+        // الأرقام التي سيتم استخدامها في اللعبة
+        let cardValues = [1, 2, 3, 4, 5, 6, 7, 8];
+        let cards = [];
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+        let matches = 0;
+        let attempts = 0;
+
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [
+                    array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function generateCards() {
+            memoryGrid.innerHTML = '';
+            matches = 0;
+            attempts = 0;
+            attemptsDisplay.textContent = attempts;
+            
+            // إنشاء أزواج من الأرقام فقط
+            cards = [...cardValues, ...cardValues].map((value) => {
+                return { value };
+            });
+
+            cards = shuffle(cards);
+
+            cards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.classList.add('card');
+                cardElement.dataset.value = card.value;
+                cardElement.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">?</div>
+                        <div class="card-back">${card.value}</div>
+                    </div>
+                `;
+                cardElement.addEventListener('click', flipCard);
+                memoryGrid.appendChild(cardElement);
+            });
+        }
+
+        function flipCard() {
+            if (lockBoard || this === firstCard) return;
+
+            this.classList.add('flipped');
+
+            if (!firstCard) {
+                firstCard = this;
+                return;
+            }
+
+            secondCard = this;
+            lockBoard = true;
+            attempts++;
+            attemptsDisplay.textContent = attempts;
+
+            checkForMatch();
+        }
+
+        function checkForMatch() {
+            const isMatch = (firstCard.dataset.value === secondCard.dataset.value);
+
+            isMatch ? disableCards() : unflipCards();
+        }
+
+        function disableCards() {
+            firstCard.removeEventListener('click', flipCard);
+            secondCard.removeEventListener('click', flipCard);
+            
+            firstCard.classList.add('match');
+            secondCard.classList.add('match');
+            
+            setTimeout(() => {
+                firstCard.style.visibility = 'hidden';
+                secondCard.style.visibility = 'hidden';
+                matches++;
+                if (matches === cardValues.length) {
+                    endGame();
+                }
+                resetBoard();
+            }, 1000);
+        }
+
+        function unflipCards() {
+            setTimeout(() => {
+                firstCard.classList.remove('flipped');
+                secondCard.classList.remove('flipped');
+                resetBoard();
+            }, 1500);
+        }
+
+        function resetBoard() {
+            [firstCard, secondCard, lockBoard] = [null, null, false];
+        }
+
+        function startGame() {
+            introContent.style.display = 'none';
+            gameContent.style.display = 'block';
+            generateCards();
+        }
+
+        function endGame() {
+            gameContent.style.display = 'none';
+            endScreen.style.display = 'block';
+            endMessage.textContent = 'تهانينا! لقد نجحت!';
+            finalAttempts.textContent = `عدد محاولاتك: ${attempts}`;
+        }
+
+        function resetGame() {
+            endScreen.style.display = 'none';
+            introContent.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

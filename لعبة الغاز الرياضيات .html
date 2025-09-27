@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ألغاز الرياضيات</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --play-btn-start: #ff6b6b;
+            --play-btn-end: #ee5a52;
+            --correct-color: #4ecdc4;
+            --incorrect-color: #dc3545;
+            --card-color: rgba(255, 255, 255, 0.95);
+            --hover-border-color: #ff6b6b;
+            --text-color: #212121;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            overflow: hidden;
+            color: white;
+        }
+
+        .game-container {
+            background: var(--card-color);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 800px;
+            min-height: 600px;
+            animation: bounceIn 1s;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.8s ease-in-out;
+            min-height: 500px;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounceIn {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        h1 {
+            font-size: 3.5em;
+            color: white;
+            text-shadow: 3px 3px 5px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 2.5em;
+            color: var(--text-color);
+            text-shadow: none;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1.2em;
+            color: var(--text-color);
+            margin: 10px 0 20px;
+            font-weight: bold;
+        }
+
+        p.intro-text {
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+        }
+
+        .play-btn {
+            padding: 15px 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(45deg, var(--play-btn-start), var(--play-btn-end));
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+            text-decoration: none; /* لإزالة الخط تحت الرابط */
+            display: inline-block; /* لجعله يتصرف كزر */
+        }
+
+        .play-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            background: linear-gradient(45deg, var(--play-btn-end), var(--play-btn-start));
+        }
+        
+        .riddle-question {
+            font-size: 1.8em;
+            color: var(--text-color);
+            margin: 20px 0;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .option-button {
+            padding: 15px 30px;
+            font-size: 1.5em;
+            background: var(--card-color);
+            color: var(--text-color);
+            border: 3px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            min-width: 120px;
+        }
+
+        .option-button:hover {
+            transform: translateY(-2px);
+            border-color: var(--hover-border-color);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .feedback-message {
+            margin-top: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            min-height: 2em;
+            color: var(--correct-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div id="intro-screen" class="screen active">
+            <h1>ألغاز الرياضيات</h1>
+            <p class="intro-text">مرحباً بك في عالم الرياضيات الساحر! هل أنت مستعد لتحدي عقلك وحل بعض الألغاز الممتعة؟</p>
+            <button onclick="startGame()" class="play-btn">ابدأ اللعب</button>
+            <a href="math_home.html" class="play-btn" style="margin-top: 1.5rem;">العودة للقائمة الرئيسية</a>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <p id="riddle-question" class="riddle-question"></p>
+            <div id="options-container" class="options-container">
+                </div>
+            <p id="feedback-message" class="feedback-message"></p>
+        </div>
+
+        <div id="end-screen" class="screen">
+            <h1 style="color:var(--text-color);">تهانينا!</h1>
+            <p style="color:var(--text-color);">لقد أثبت أن لديك عقلاً رياضياً لامعاً! أنت بطل الألغاز!</p>
+            <button onclick="restartGame()" class="play-btn">العب مرة أخرى</button>
+            <a href="math_home.html" class="play-btn" style="margin-top: 1.5rem;">العودة للقائمة الرئيسية</a>
+        </div>
+    </div>
+
+    <script>
+        // قاعدة بيانات الألغاز
+        const riddles = [
+            { question: "معك 5 تفاحات، أكلت منها 2. كم تفاحة بقيت معك؟", answer: 3, options: [2, 3, 5] },
+            { question: "إذا كان لديك 3 أقلام وأعطاك صديقك قلمين، كم قلماً صار معك؟", answer: 5, options: [3, 5, 6] },
+            { question: "أحمد لديه 10 بالونات، وطارت منه 4. كم بالوناً بقي معه؟", answer: 6, options: [4, 6, 8] },
+            { question: "أي رقم أكبر: 7 أم 9؟", answer: 9, options: [7, 9, 8] },
+            { question: "ما هو الرقم الذي يأتي قبل 5؟", answer: 4, options: [3, 4, 6] },
+            { question: "اشترى أبي 4 كعكات، واشترت أمي 5 كعكات. كم كعكة لدينا الآن؟", answer: 9, options: [8, 9, 10] },
+            { question: "في الحديقة كان هناك 8 عصافير، طارت منها 3. كم عصفور بقي؟", answer: 5, options: [4, 5, 6] },
+            { question: "أنا رقم بين 1 و 5، وأنا أكبر من 3. من أنا؟", answer: 4, options: [2, 4, 5] },
+            { question: "معك 20 ريال، اشتريت لعبة بـ 10 ريالات. كم ريال بقي معك؟", answer: 10, options: [5, 10, 15] },
+            { question: "اجمع الأعداد التالية: 2 + 5؟", answer: 7, options: [6, 7, 8] },
+            // الألغاز الإضافية الجديدة
+            { question: "إذا كان لديك 6 كتب، وقرأت منها 3. كم كتاباً بقي لم تقرأه؟", answer: 3, options: [3, 4, 5] },
+            { question: "عندي 15 كرسياً في الفصل، أضفنا لها 5 كراسي جديدة. كم كرسي لدينا الآن؟", answer: 20, options: [18, 20, 25] },
+            { question: "ما هو الرقم الذي يأتي بعد 12؟", answer: 13, options: [11, 13, 14] },
+            { question: "في فريق كرة القدم، هناك 11 لاعباً. إذا خرج 2، كم لاعباً بقي في الملعب؟", answer: 9, options: [8, 9, 10] },
+            { question: "أي الأرقام التالية هو الأصغر: 10، 3، 8؟", answer: 3, options: [10, 3, 8] },
+            { question: "إذا كان لديك 20 قلماً، وأعطيت 10 منها لأختك. كم قلماً بقي معك؟", answer: 10, options: [5, 10, 15] },
+            { question: "ما هو نصف العدد 10؟", answer: 5, options: [4, 5, 6] },
+            { question: "معك 3 عملات معدنية، أضاف لك والدك 7. كم عملة لديك؟", answer: 10, options: [9, 10, 11] },
+            { question: "ما هو الرقم الذي يأتي بعد 9 وقبل 11؟", answer: 10, options: [9, 10, 11] },
+            { question: "إذا كان عمرك 7 سنوات، وعمر أخيك أكبر منك بسنتين. كم عمره؟", answer: 9, options: [8, 9, 10] },
+            { question: "كم يساوي 5 + 5؟", answer: 10, options: [9, 10, 11] },
+            { question: "رتب الأرقام التالية من الأكبر إلى الأصغر: 5، 1، 9.", answer: 9, options: [1, 5, 9, 9, 5, 1] },
+            { question: "أي رقم يلي 15؟", answer: 16, options: [14, 16, 17] },
+            { question: "أنا رقم بين 10 و 15، وأنا أصغر من 12. من أنا؟", answer: 11, options: [11, 13, 14] },
+            { question: "إذا كان لديك 10 أصابع في يديك، كم إصبع لديك في يد واحدة فقط؟", answer: 5, options: [2, 5, 10] },
+            { question: "كم يساوي 20 - 10؟", answer: 10, options: [5, 10, 15] },
+            { question: "لدينا 7 كرات حمراء و 3 كرات زرقاء. كم كرة لدينا بالإجمال؟", answer: 10, options: [9, 10, 11] },
+            { question: "في علبة أقلام 12 قلماً. إذا أخذت منها 6، كم قلماً بقي؟", answer: 6, options: [5, 6, 7] },
+            { question: "ما هو الرقم الذي يأتي قبل 20؟", answer: 19, options: [18, 19, 21] },
+            { question: "إذا كان عمرك 8 سنوات، وبعد سنتين كم سيكون عمرك؟", answer: 10, options: [9, 10, 11] }
+        ];
+
+        let currentRiddleIndex = 0;
+
+        // الحصول على عناصر الشاشة
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const riddleQuestionEl = document.getElementById('riddle-question');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackMessage = document.getElementById('feedback-message');
+        
+        // إظهار شاشة معينة
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // بدء اللعبة
+        window.startGame = function() {
+            showScreen('game-screen');
+            loadRiddle(currentRiddleIndex);
+        }
+
+        // تحميل اللغز الحالي
+        function loadRiddle(index) {
+            if (index >= riddles.length) {
+                showScreen('end-screen');
+                return;
+            }
+            
+            const riddle = riddles[index];
+            riddleQuestionEl.textContent = riddle.question;
+            optionsContainer.innerHTML = '';
+            feedbackMessage.textContent = '';
+
+            riddle.options.forEach(option => {
+                const button = document.createElement('button');
+                button.classList.add('option-button');
+                button.textContent = option;
+                button.onclick = () => checkAnswer(option, riddle.answer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // التحقق من إجابة اللاعب
+        function checkAnswer(selectedAnswer, correctAnswer) {
+            if (selectedAnswer === correctAnswer) {
+                // إجابة صحيحة
+                feedbackMessage.textContent = "إجابة رائعة! أنت عبقري صغير!";
+                feedbackMessage.style.color = "var(--correct-color)";
+                
+                setTimeout(() => {
+                    currentRiddleIndex++;
+                    loadRiddle(currentRiddleIndex);
+                }, 1500);
+                
+            } else {
+                // إجابة خاطئة
+                feedbackMessage.textContent = "أوه... لا بأس. حاول مرة أخرى!";
+                feedbackMessage.style.color = "var(--incorrect-color)";
+            }
+        }
+
+        // إعادة تشغيل اللعبة
+        window.restartGame = function() {
+            currentRiddleIndex = 0;
+            showScreen('intro-screen');
+        }
+
+        // بدء اللعبة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            showScreen('intro-screen');
+        });
+    </script>
+</body>
+</html>

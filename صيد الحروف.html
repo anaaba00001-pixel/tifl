@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صيد الحروف</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        
+        /* CSS Variables based on the provided color palette */
+        :root {
+            --primary-color: #667EEA;
+            --secondary-color: #E0F7FA;
+            --text-color: #333;
+            --sub-text-color: #555;
+            --card-bg: #FFFFFF;
+            --shadow-light: rgba(0,0,0,0.08);
+            --shadow-hover: rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #B3E0F2 100%);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px var(--shadow-light);
+        }
+
+        .title-box {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            padding: 0.5rem 1rem;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.4);
+            margin-bottom: 2rem;
+        }
+
+        .title-box h1 {
+            color: var(--primary-color);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: var(--sub-text-color);
+        }
+
+        .game-info div {
+            flex-grow: 1;
+            text-align: center;
+            background: #f0f0f0;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+        }
+
+        .letter-container {
+            height: 300px;
+            position: relative;
+            background: var(--secondary-color);
+            border-radius: 1rem;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .letter {
+            position: absolute;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4A78E8;
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out, opacity 0.2s ease-in-out;
+            transform: scale(1);
+            user-select: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 50px;
+            height: 50px;
+        }
+
+        .letter:active {
+            transform: scale(0.95);
+        }
+
+        .button {
+            padding: 0.75rem 2rem;
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            font-weight: bold;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background 0.3s ease, color 0.3s ease;
+            user-select: none;
+            width: 100%;
+        }
+
+        .button:hover {
+            background: var(--primary-color);
+            color: var(--card-bg);
+            box-shadow: 0 4px 6px rgba(102, 126, 234, 0.4);
+        }
+
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border: 2px solid var(--primary-color);
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message-box button {
+            background: var(--primary-color);
+            color: var(--card-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .message-box button:hover {
+            background: #5067d0;
+        }
+
+        /* Responsive styles for smaller screens */
+        @media (max-width: 640px) {
+            .container {
+                padding: 1rem;
+            }
+            .letter-container {
+                height: 250px;
+            }
+            .letter {
+                font-size: 2rem;
+                width: 40px;
+                height: 40px;
+            }
+            .game-info {
+                flex-direction: column;
+            }
+            .game-info div {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body dir="rtl">
+    <div class="container">
+        <div class="title-box">
+            <h1 class="text-3xl font-bold">صيد الحروف</h1>
+        </div>
+
+        <div class="game-info">
+            <div>النقاط: <span id="score">0</span></div>
+            <div>الوقت: <span id="time">60</span></div>
+        </div>
+
+        <div id="game-area" class="letter-container">
+            <!-- Letters will be created here dynamically -->
+        </div>
+        
+        <button id="start-button" class="button">ابدأ اللعبة</button>
+    </div>
+
+    <div id="message-box" class="message-box">
+        <h2 class="text-2xl font-bold" id="message-title"></h2>
+        <p id="message-text"></p>
+        <button id="close-message-button">موافق</button>
+    </div>
+
+    <script>
+        const gameArea = document.getElementById('game-area');
+        const scoreSpan = document.getElementById('score');
+        const timeSpan = document.getElementById('time');
+        const startButton = document.getElementById('start-button');
+        const messageBox = document.getElementById('message-box');
+        const messageTitle = document.getElementById('message-title');
+        const messageText = document.getElementById('message-text');
+        const closeMessageButton = document.getElementById('close-message-button');
+
+        let score = 0;
+        let time = 60;
+        let gameInterval;
+        let letterInterval;
+        let gameRunning = false;
+
+        const letters = "ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي";
+        const lettersArray = letters.split(' ');
+
+        // Utility function to get a random integer within a range
+        const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+        // Create a new letter element
+        const createLetter = () => {
+            if (!gameRunning) return;
+
+            const letterChar = lettersArray[getRandomInt(0, lettersArray.length - 1)];
+            const letter = document.createElement('div');
+            letter.classList.add('letter');
+            letter.textContent = letterChar;
+
+            const gameAreaRect = gameArea.getBoundingClientRect();
+            const letterSize = 50;
+            const x = getRandomInt(0, gameAreaRect.width - letterSize);
+            const y = getRandomInt(0, gameAreaRect.height - letterSize);
+
+            letter.style.right = `${x}px`;
+            letter.style.top = `${y}px`;
+            
+            // Set a random duration for the letter to disappear
+            const disappearTime = getRandomInt(1000, 2000);
+            
+            letter.addEventListener('click', () => {
+                score++;
+                scoreSpan.textContent = score;
+                gameArea.removeChild(letter);
+            });
+
+            gameArea.appendChild(letter);
+            
+            // Hide the letter after a random delay
+            setTimeout(() => {
+                if (gameArea.contains(letter)) {
+                    gameArea.removeChild(letter);
+                }
+            }, disappearTime);
+        };
+
+        // Update the game timer
+        const updateTimer = () => {
+            time--;
+            timeSpan.textContent = time;
+
+            if (time <= 0) {
+                endGame();
+            }
+        };
+
+        // Start the game
+        const startGame = () => {
+            if (gameRunning) return;
+            gameRunning = true;
+            score = 0;
+            time = 60;
+            scoreSpan.textContent = score;
+            timeSpan.textContent = time;
+            gameArea.innerHTML = '';
+            startButton.textContent = 'اللعبة جارية...';
+            startButton.disabled = true;
+
+            gameInterval = setInterval(updateTimer, 1000);
+            letterInterval = setInterval(createLetter, 1000); // Increased interval to slow down letters
+        };
+
+        // End the game
+        const endGame = () => {
+            gameRunning = false;
+            clearInterval(gameInterval);
+            clearInterval(letterInterval);
+            startButton.textContent = 'ابدأ اللعبة مجدداً';
+            startButton.disabled = false;
+            gameArea.innerHTML = '';
+            
+            showMessage('انتهت اللعبة!', `لقد حصلت على ${score} نقطة.`);
+        };
+        
+        // Show a custom message box
+        const showMessage = (title, text) => {
+            messageTitle.textContent = title;
+            messageText.textContent = text;
+            messageBox.style.display = 'flex';
+        };
+
+        // Event listeners
+        startButton.addEventListener('click', startGame);
+        closeMessageButton.addEventListener('click', () => {
+            messageBox.style.display = 'none';
+        });
+
+        // Initial message on page load
+        window.onload = () => {
+            showMessage('مرحباً بك!', 'اضغط على زر "ابدأ اللعبة" لبدء "صيد الحروف".');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لعبة الكسور التفاعلية</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f8ffae, #43c6ac);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      padding: 20px;
+    }
+
+    header {
+      background: linear-gradient(90deg, #ff9966, #ff5e62);
+      padding: 20px;
+      text-align: center;
+      color: white;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .drag-drop-section {
+      margin: 30px 0;
+      padding: 20px;
+      background-color: #f0fff4;
+      border-radius: 10px;
+    }
+
+    .small-fractions {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .fraction-item {
+      text-align: center;
+    }
+
+    .small-fraction {
+      width: 120px;
+      height: 60px;
+      border: 2px dashed #43c6ac;
+      border-radius: 8px;
+      display: flex;
+      cursor: grab;
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+
+    .small-fraction:hover {
+      transform: scale(1.05);
+    }
+
+    .small-fraction.dragging {
+      opacity: 0.5;
+    }
+
+    .small-part {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    .fraction-label {
+      margin-top: 5px;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    .building-container {
+      width: 300px;
+      height: 240px;
+      border: 3px solid #43c6ac;
+      border-radius: 10px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .floor {
+      flex: 1;
+      display: flex;
+      border-bottom: 1px solid #ccc;
+    }
+
+    .floor:last-child {
+      border-bottom: none;
+    }
+
+    .floor-target {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f9f9f9;
+      transition: background-color 0.3s;
+    }
+
+    .floor-target.hovered {
+      background-color: #e6f7ff;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+      gap: 15px;
+    }
+
+    .btn {
+      padding: 12px 25px;
+      background: linear-gradient(90deg, #6a11cb, #2575fc);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: transform 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .status {
+      text-align: center;
+      margin-top: 20px;
+      font-weight: bold;
+      color: #2c3e50;
+      min-height: 24px;
+    }
+
+    .success {
+      color: #27ae60;
+    }
+
+    .instructions {
+      background-color: #f9f9f9;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+      line-height: 1.6;
+    }
+
+    .instructions h3 {
+      color: #6a11cb;
+      margin-bottom: 10px;
+    }
+
+    .instructions ul {
+      margin-right: 20px;
+    }
+
+    .instructions li {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>لعبة الكسور التفاعلية</h1>
+      <p>اسحب المربعات وضعها في العمارة</p>
+    </header>
+
+    <!-- قسم السحب والإفلات -->
+    <div class="drag-drop-section">
+      <h2>اسحب المربعات لبناء العمارة!</h2>
+
+      <div class="small-fractions">
+        <!-- مربع الواحد الصحيح -->
+        <div class="fraction-item">
+          <div class="small-fraction" draggable="true" data-type="whole">
+            <div class="small-part" style="width: 100%; background:#27ae60; font-size: 1.5rem;">1</div>
+          </div>
+          <div class="fraction-label">واحد صحيح</div>
+        </div>
+
+        <!-- مربع النصفين -->
+        <div class="fraction-item">
+          <div class="small-fraction" draggable="true" data-type="half">
+            <div class="small-part" style="width: 50%; background:#ff9f43; font-size: 1.2rem;">½</div>
+            <div class="small-part" style="width: 50%; background:#e67e22; font-size: 1.2rem;">½</div>
+          </div>
+          <div class="fraction-label">نصفان</div>
+        </div>
+
+        <!-- مربع الأرباع -->
+        <div class="fraction-item">
+          <div class="small-fraction" draggable="true" data-type="quarter">
+            <div class="small-part" style="width: 25%; background:#16a085; font-size: 1rem;">¼</div>
+            <div class="small-part" style="width: 25%; background:#1abc9c; font-size: 1rem;">¼</div>
+            <div class="small-part" style="width: 25%; background:#48c9b0; font-size: 1rem;">¼</div>
+            <div class="small-part" style="width: 25%; background:#76d7c4; font-size: 1rem;">¼</div>
+          </div>
+          <div class="fraction-label">أرباع</div>
+        </div>
+
+        <!-- مربع الأثلاث -->
+        <div class="fraction-item">
+          <div class="small-fraction" draggable="true" data-type="third">
+            <div class="small-part" style="width: 33.33%; background:#2980b9; font-size: 1.2rem;">⅓</div>
+            <div class="small-part" style="width: 33.33%; background:#3498db; font-size: 1.2rem;">⅓</div>
+            <div class="small-part" style="width: 33.33%; background:#5dade2; font-size: 1.2rem;">⅓</div>
+          </div>
+          <div class="fraction-label">أثلاث</div>
+        </div>
+      </div>
+
+      <h3>العمارة المطلوبة (4 طوابق)</h3>
+      <div class="building-container" id="building-container">
+        <div class="floor"><div class="floor-target" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="removeHover(event)"></div></div>
+        <div class="floor"><div class="floor-target" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="removeHover(event)"></div></div>
+        <div class="floor"><div class="floor-target" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="removeHover(event)"></div></div>
+        <div class="floor"><div class="floor-target" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="removeHover(event)"></div></div>
+      </div>
+
+      <div class="status" id="status"></div>
+
+      <div class="controls">
+        <button class="btn" onclick="checkBuilding()">
+          <i class="fas fa-check"></i> تحقق من البناء
+        </button>
+        <button class="btn" onclick="resetGame()">
+          <i class="fas fa-redo"></i> إعادة البدء
+        </button>
+      </div>
+    </div>
+
+    <div class="instructions">
+      <h3>كيفية اللعب:</h3>
+      <ul>
+        <li>اسحب المربعات من الأعلى وأسقطها في طوابق العمارة</li>
+        <li>يمكنك استخدام أي من الكسور المتاحة لملء الطوابق</li>
+        <li>اضغط على "تحقق من البناء" للتحقق من صحة الحل</li>
+        <li>استخدم "إعادة البدء" لبدء لعبة جديدة</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // السماح بالإفلات
+    function allowDrop(ev) {
+      ev.preventDefault();
+      ev.currentTarget.classList.add("hovered");
+    }
+
+    // إزالة تأثير السحب عند الخروج
+    function removeHover(ev) {
+      ev.preventDefault();
+      ev.currentTarget.classList.remove("hovered");
+    }
+
+    // بدء السحب
+    function drag(ev) {
+      ev.dataTransfer.setData("text", ev.target.getAttribute("data-type"));
+      ev.target.classList.add("dragging");
+    }
+
+    // الإفلات
+    function drop(ev) {
+      ev.preventDefault();
+      ev.currentTarget.classList.remove("hovered");
+
+      const data = ev.dataTransfer.getData("text");
+      const draggedElement = document.querySelector(`.small-fraction[data-type="${data}"]`);
+
+      if (draggedElement) {
+        draggedElement.classList.remove("dragging");
+
+        // إنشاء نسخة من العنصر المسحوب
+        const clone = draggedElement.cloneNode(true);
+        clone.style.width = "100%";
+        clone.style.height = "100%";
+        clone.style.cursor = "default";
+        clone.removeAttribute("draggable");
+
+        // مسح المحتوى الحالي وإضافة النسخة
+        ev.currentTarget.innerHTML = "";
+        ev.currentTarget.appendChild(clone);
+        
+        // إخفاء رسالة الحالة
+        document.getElementById("status").textContent = "";
+      }
+    }
+
+    // التحقق من البناء
+    function checkBuilding() {
+      const floors = document.querySelectorAll(".floor-target");
+      let allFilled = true;
+      
+      floors.forEach(floor => {
+        if (floor.children.length === 0) {
+          allFilled = false;
+        }
+      });
+      
+      const statusElement = document.getElementById("status");
+      
+      if (allFilled) {
+        statusElement.textContent = "ممتاز! لقد أكملت بناء العمارة بنجاح!";
+        statusElement.className = "status success";
+      } else {
+        statusElement.textContent = "لم تكتمل العمارة بعد. يرجى ملء جميع الطوابق.";
+        statusElement.className = "status";
+      }
+    }
+
+    // إعادة البدء
+    function resetGame() {
+      const floors = document.querySelectorAll(".floor-target");
+      floors.forEach(floor => {
+        floor.innerHTML = "";
+      });
+      
+      document.getElementById("status").textContent = "تم إعادة البدء. يمكنك البدء من جديد!";
+      document.getElementById("status").className = "status";
+    }
+
+    // تفعيل السحب
+    document.querySelectorAll(".small-fraction").forEach(fraction => {
+      fraction.addEventListener("dragstart", drag);
+      fraction.addEventListener("dragend", function () {
+        this.classList.remove("dragging");
+      });
+    });
+  </script>
+  
+  <!-- رابط لأيقونات Font Awesome -->
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</body>
+</html>

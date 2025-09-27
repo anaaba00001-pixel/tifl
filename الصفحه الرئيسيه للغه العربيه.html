@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ألعاب اللغة العربية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Base styles - keeping original colors */
+        :root {
+            --primary-color: #667EEA;
+            --secondary-color: #E0F7FA;
+            --text-color: #333;
+            --sub-text-color: #555;
+            --card-bg: #FFFFFF;
+            --shadow-light: rgba(0,0,0,0.08);
+            --shadow-hover: rgba(0,0,0,0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: var(--text-color);
+            direction: rtl;
+            position: relative;
+            overflow-x: hidden;
+            /* Keeping original background */
+            background: linear-gradient(135deg, #E0F7FA 0%, #ADD8E6 100%);
+            min-height: 100vh;
+        }
+
+        /* Canvas for the animated letters */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+        }
+        
+        /* Main container - improved flexibility */
+        .container {
+            max-width: min(1400px, 95vw);
+            margin: 0 auto;
+            padding: clamp(15px, 3vw, 30px);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header and titles - more flexible */
+        header {
+            text-align: center;
+            margin-bottom: clamp(30px, 6vw, 60px);
+            position: relative;
+            padding-top: clamp(80px, 15vw, 120px);
+        }
+
+        .main-title {
+            font-size: clamp(1.8rem, 5vw, 3.5rem);
+            font-weight: 700;
+            color: var(--text-color);
+            margin: 0;
+            animation: fadeIn 1s ease-out;
+            line-height: 1.2;
+            word-wrap: break-word;
+        }
+
+        .subtitle {
+            font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+            color: var(--sub-text-color);
+            margin: clamp(10px, 2vw, 20px) 0;
+            animation: fadeIn 1.5s ease-out;
+            line-height: 1.4;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Top navigation bar - responsive */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(10px, 2vw, 20px) clamp(15px, 3vw, 40px);
+            background-color: transparent;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+            font-weight: bold;
+            color: var(--primary-color);
+            white-space: nowrap;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: clamp(10px, 2vw, 25px);
+        }
+
+        .user-actions a, .user-actions span {
+            color: var(--text-color);
+            text-decoration: none;
+            transition: color 0.3s;
+            font-size: clamp(0.85rem, 1.8vw, 1rem);
+            white-space: nowrap;
+        }
+
+        .user-actions a:hover {
+            color: var(--primary-color);
+        }
+
+        /* Search bar - more flexible */
+        .search-bar {
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            border-radius: 50px;
+            padding: clamp(10px, 2vw, 15px) clamp(15px, 3vw, 30px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-width: min(700px, 90vw);
+            margin: clamp(20px, 4vw, 30px) auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+
+        .search-bar input {
+            background: none;
+            border: none;
+            outline: none;
+            font-family: 'Tajawal', sans-serif;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            color: var(--text-color);
+            width: 100%;
+            padding: 0 clamp(8px, 1.5vw, 15px);
+            min-width: 0;
+        }
+        
+        .search-bar input::placeholder {
+            color: #999;
+        }
+
+        .search-bar .search-icon {
+            font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+            color: #999;
+            flex-shrink: 0;
+        }
+        
+        /* Game section - improved flexibility */
+        .section-header {
+            text-align: center;
+            font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+            font-weight: 700;
+            color: var(--text-color);
+            margin: clamp(30px, 6vw, 50px) 0 clamp(20px, 4vw, 30px);
+            line-height: 1.2;
+        }
+
+        .games-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 90vw), 1fr));
+            gap: clamp(15px, 3vw, 30px);
+            margin-top: clamp(20px, 4vw, 40px);
+            padding: 0 clamp(10px, 2vw, 20px);
+            justify-items: center;
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 320px;
+            min-height: clamp(220px, 40vw, 280px);
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            box-shadow: 0 8px 20px var(--shadow-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: clamp(15px, 3vw, 25px);
+            color: var(--text-color);
+        }
+        
+        .game-card:hover,
+        .game-card:focus {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 25px var(--shadow-hover);
+            outline: 3px solid rgba(102, 126, 234, 0.25);
+        }
+
+        .card-icon {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            margin-bottom: clamp(8px, 2vw, 15px);
+            animation: bounceIn 0.8s;
+        }
+
+        .game-title {
+            font-size: clamp(1rem, 2.2vw, 1.3rem);
+            font-weight: bold;
+            margin-bottom: clamp(6px, 1vw, 10px);
+            line-height: 1.2;
+        }
+
+        .game-description {
+            font-size: clamp(0.8rem, 1.8vw, 1rem);
+            color: var(--sub-text-color);
+            margin: 0;
+            line-height: 1.4;
+            margin-bottom: clamp(10px, 2vw, 15px);
+        }
+
+        .start-button {
+            background-color: var(--primary-color);
+            color: #FFF;
+            border: none;
+            border-radius: 20px;
+            padding: clamp(8px, 1.5vw, 12px) clamp(18px, 3vw, 28px);
+            margin-top: auto;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            font-size: clamp(0.85rem, 1.8vw, 1rem);
+            white-space: nowrap;
+            text-decoration: none; /* Removed the underline */
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        /* Enhanced responsive design */
+        @media (max-width: 480px) {
+            .top-bar {
+                padding: 10px 15px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .logo {
+                flex: 1;
+                min-width: 0;
+            }
+            
+            .games-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .game-card {
+                max-width: none;
+                width: 100%;
+            }
+            
+            header {
+                padding-top: 100px;
+            }
+        }
+
+        @media (min-width: 481px) and (max-width: 768px) {
+            .games-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1200px) {
+            .games-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1201px) {
+            .games-container {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            }
+        }
+
+        /* Touch device optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .game-card:hover {
+                transform: none;
+            }
+            
+            .game-card:active {
+                transform: scale(0.98);
+            }
+            
+            .start-button:hover {
+                transform: none;
+            }
+            
+            .start-button:active {
+                transform: scale(0.95);
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            canvas {
+                display: none;
+            }
+            
+            body {
+                background: white;
+            }
+            
+            .top-bar {
+                position: static;
+                background: white;
+                box-shadow: none;
+                border-bottom: 1px solid #ccc;
+            }
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            .game-card {
+                border: 2px solid var(--text-color);
+            }
+            
+            .search-bar {
+                border: 2px solid var(--text-color);
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            
+            canvas {
+                display: none;
+            }
+        }
+
+        /* Animations - keeping original */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounceIn {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        /* Focus improvements for accessibility */
+        .game-card:focus-visible,
+        .start-button:focus-visible,
+        .search-bar:focus-within {
+            outline: 3px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        /* Loading states */
+        .game-card.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .game-card.loading .start-button {
+            background-color: #ccc;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas for the animated letters -->
+    <canvas id="c"></canvas>
+
+    <!-- Top navigation bar -->
+    <div class="top-bar">
+        <div class="logo"></div>
+        <div class="user-actions">
+            <a href="#" class="profile-link"></a>
+        </div>
+    </div>
+
+    <!-- Main content container -->
+    <div class="container">
+        <header>
+            <h1 class="main-title">ألعاب اللغة العربية الممتعة!</h1>
+            <p class="subtitle">تعلّم اللغة العربية بطريقة ممتعة وتفاعلية!</p>
+        </header>
+
+        <!-- Search bar -->
+        <div class="search-bar">
+            <input type="text" placeholder="ابحث عن لعبتك المفضلة..." aria-label="ابحث عن لعبتك المفضلة">
+            <span class="search-icon">🔍</span>
+        </div>
+
+        <!-- Game sections -->
+        <section class="game-section">
+            <h2 class="section-header"></h2>
+            <div class="games-container">
+                <a href="سباق الحرف.html" class="game-card" data-game-id="2" tabindex="0" role="button" aria-label="لعبة سباق الكلمات" style="text-decoration: none;">
+                    <div class="card-content">
+                        <span class="card-icon">🏁</span>
+                        <h3 class="game-title">سباق الكلمات</h3>
+                        <p class="game-description">كوّن الكلمة الأسرع من الحروف المبعثرة.</p>
+                        <button class="start-button">العب الآن!</button>
+                    </div>
+                </a>
+                <a href="صيد الحروف.html" class="game-card" data-game-id="1" tabindex="0" role="button" aria-label="لعبة صيد الحروف" style="text-decoration: none;">
+                    <div class="card-content">
+                        <span class="card-icon">🎯</span>
+                        <h3 class="game-title">صيد الحروف</h3>
+                        <p class="game-description">اضغط على الحرف الصحيح قبل أن يختفي.</p>
+                        <button class="start-button">العب الآن!</button>
+                    </div>
+                </a>
+                <a href="تحدي المعاني.html" class="game-card" data-game-id="3" tabindex="0" role="button" aria-label="لعبة تحدي المعاني" style="text-decoration: none;">
+                    <div class="card-content">
+                        <span class="card-icon">💡</span>
+                        <h3 class="game-title">تحدي المعاني</h3>
+                        <p class="game-description">طابق الكلمة مع معناها.</p>
+                        <button class="start-button">العب الآن!</button>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="game-section">
+            <h2 class="section-header"></h2>
+            <div class="games-container">
+                <a href="تحدي الضمائر.html" class="game-card" data-game-id="6" tabindex="0" role="button" aria-label="لعبة تحدي الضمائر" style="text-decoration: none;">
+                    <div class="card-content">
+                        <span class="card-icon">🧩</span>
+                        <h3 class="game-title">تحدي الضمائر</h3>
+                        <p class="game-description">اختر الضمير المناسب لكل جملة</p>
+                        <button class="start-button">العب الآن!</button>
+                    </div>
+                </a>
+                <a href="لعبة بناء الجملة والحروف الناقصة.html" class="game-card" data-game-id="5" tabindex="0" role="button" aria-label="لعبة بناء الكلمات" style="text-decoration: none;">
+                    <div class="card-content">
+                        <span class="card-icon">🗗️</span>
+                        <h3 class="game-title">بناء الكلمات</h3>
+                        <p class="game-description">أكمل الكلمة الصحيحة.</p>
+                        <button class="start-button">العب الآن!</button>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // JavaScript for the animated canvas - keeping original animation
+        const CONFIG = {
+            letters: 'اب ت ث ج ح خ دذرزس ش ص ض ط ظ ع غ ف ق ك ل م ن ه وي',
+            count: 50,
+            minSize: 14,
+            maxSize: 22,
+            speed: 0.05,
+            glow: 10,
+            opacity: 0.9,
+            colorA: [255, 255, 255],
+            colorB: [255, 255, 255],
+            wobble: 0.3
+        };
+
+        const canvas = document.getElementById('c');
+        const ctx = canvas.getContext('2d');
+        let DPR = Math.max(window.devicePixelRatio || 1, 1);
+
+        function resize() {
+            DPR = Math.max(window.devicePixelRatio || 1, 1);
+            canvas.width = Math.floor(innerWidth * DPR);
+            canvas.height = Math.floor(innerHeight * DPR);
+            canvas.style.width = innerWidth + 'px';
+            canvas.style.height = innerHeight + 'px';
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        }
+        addEventListener('resize', resize);
+        resize();
+
+        class Letter {
+            constructor() { this.reset(true); }
+            reset(init = false) {
+                this.char = CONFIG.letters[Math.floor(Math.random() * CONFIG.letters.length)];
+                this.size = Math.random() * (CONFIG.maxSize - CONFIG.minSize) + CONFIG.minSize;
+                this.x = Math.random() * innerWidth;
+                this.y = Math.random() * innerHeight;
+                const ang = Math.random() * Math.PI * 2;
+                const sp = (0.1 + Math.random() * 0.3) * CONFIG.speed;
+                this.vx = Math.cos(ang) * sp;
+                this.vy = Math.sin(ang) * sp * 0.6;
+                this.offset = Math.random() * 1000;
+                this.phase = Math.random() * Math.PI * 2;
+                const t = Math.random();
+                this.color = lerpColor(CONFIG.colorA, CONFIG.colorB, t);
+                this.twist = (Math.random() - 0.5) * 0.3;
+            }
+            step(dt, t) {
+                const wob = Math.sin((t + this.offset) * 0.001) * CONFIG.wobble;
+                this.x += this.vx * dt + Math.cos((t + this.offset) * 0.0009 + this.phase) * 0.1;
+                this.y += this.vy * dt + wob;
+                if (this.x < -80 || this.x > innerWidth + 80 || this.y < -80 || this.y > innerHeight + 80) {
+                    this.reset(false);
+                }
+            }
+            draw(ctx) {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.font = `${this.size}px Tajawal, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = `rgba(${this.color.join(',')},0.22)`;
+                ctx.shadowBlur = CONFIG.glow;
+                ctx.globalAlpha = CONFIG.opacity;
+                ctx.fillStyle = `rgba(${this.color.join(',')},0.95)`;
+                ctx.fillText(this.char, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function lerp(a, b, t) { return a + (b - a) * t }
+        function lerpColor(a, b, t) { return [Math.round(lerp(a[0], b[0], t)), Math.round(lerp(a[1], b[1], t)), Math.round(lerp(a[2], b[2], t))] }
+
+        const letters = new Array(CONFIG.count).fill(0).map(() => new Letter());
+
+        addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'r') { letters.forEach(l => l.reset()); } });
+
+        let last = performance.now();
+        function frame(now) {
+            const dt = Math.min(40, now - last);
+            last = now;
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            ctx.fillStyle = 'rgba(0,0,0,0)'; 
+            ctx.fillRect(0, 0, innerWidth, innerHeight);
+            for (let L of letters) { L.step(dt, now); L.draw(ctx); }
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+
+        // Enhanced JavaScript for improved interactivity
+        document.addEventListener('DOMContentLoaded', () => {
+            const gameCards = document.querySelectorAll('.game-card');
+            const searchInput = document.querySelector('.search-bar input');
+            
+            // Enhanced search functionality
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const searchTerm = e.target.value.toLowerCase();
+                    gameCards.forEach(card => {
+                        const title = card.querySelector('.game-title').textContent.toLowerCase();
+                        const description = card.querySelector('.game-description').textContent.toLowerCase();
+                        const isVisible = title.includes(searchTerm) || description.includes(searchTerm);
+                        card.style.display = isVisible ? 'flex' : 'none';
+                    });
+                });
+            }
+            
+            gameCards.forEach(card => {
+                const startButton = card.querySelector('.start-button');
+                
+                // Enhanced click handler with loading state
+                const handleGameStart = (event) => {
+                    event.stopPropagation();
+                    const gameId = card.dataset.gameId;
+                    
+                    // Add loading state
+                    card.classList.add('loading');
+                    startButton.textContent = 'جاري التحميل...';
+                    
+                    // Simulate loading and game start
+                    setTimeout(() => {
+                        console.log(`Starting game with ID: ${gameId}`);
+                        card.classList.remove('loading');
+                        startButton.textContent = 'العب الآن!';
+                        // Add actual game logic here
+                    }, 1000);
+                };
+                
+                startButton.addEventListener('click', handleGameStart);
+                
+                // Keyboard accessibility
+                card.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        handleGameStart(event);
+                    }
+                });
+                
+                // Enhanced hover effects for non-touch devices
+                if (window.matchMedia('(hover: hover)').matches) {
+                    card.addEventListener('mouseenter', () => {
+                        card.style.transform = 'translateY(-8px) scale(1.02)';
+                    });
+                    
+                    card.addEventListener('mouseleave', () => {
+                        if (!card.classList.contains('loading')) {
+                            card.style.transform = '';
+                        }
+                    });
+                }
+            });
+
+            // Intersection Observer for animations
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                        }
+                    });
+                }, { threshold: 0.1 });
+
+                gameCards.forEach(card => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                    observer.observe(card);
+                });
+            }
+
+            // Enhanced responsive handling
+            const handleResize = () => {
+                const container = document.querySelector('.container');
+                const containerWidth = container.offsetWidth;
+                
+                // Adjust grid based on container width
+                const gamesContainers = document.querySelectorAll('.games-container');
+                gamesContainers.forEach(container => {
+                    if (containerWidth < 480) {
+                        container.style.gridTemplateColumns = '1fr';
+                    } else if (containerWidth < 768) {
+                        container.style.gridTemplateColumns = 'repeat(2, 1fr)';
+                    } else if (containerWidth < 1200) {
+                        container.style.gridTemplateColumns = 'repeat(3, 1fr)';
+                    } else {
+                        container.style.gridTemplateColumns = 'repeat(auto-fit, minmax(300px, 1fr))';
+                    }
+                });
+            };
+
+            window.addEventListener('resize', handleResize);
+            handleResize(); // Initial call
+        });
+		
+    </script>
+	<br>
+	<br>
+	<br>
+	<br>
+	<br>
+	<br>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سباق العد التنازلي</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+            direction: rtl;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 90%;
+            position: relative;
+        }
+
+        .intro-content {
+            display: block;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .intro-content h1 {
+            font-size: 3rem;
+        }
+
+        .intro-content p {
+            font-size: 1.5rem;
+            line-height: 1.8;
+        }
+
+        .game-content {
+            display: none;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        #game-info {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.5rem;
+        }
+
+        #timer {
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+
+        #score {
+            color: #ff9800;
+            font-weight: bold;
+        }
+        
+        .number-slots {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .slot {
+            width: 80px;
+            height: 80px;
+            border: 2px dashed #fff;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            color: #fff;
+        }
+
+        .numbers-to-sort {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .number-item {
+            width: 80px;
+            height: 80px;
+            background-color: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: grab;
+            transition: transform 0.2s;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .number-item:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+        }
+
+        .success-message {
+            color: #4CAF50;
+            font-size: 2rem;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 1s;
+        }
+
+        #end-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.6);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+            color: white;
+            display: none;
+            text-align: center;
+        }
+
+        #end-screen h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .win-message {
+            color: #4CAF50;
+        }
+
+        .lose-message {
+            color: #f44336;
+        }
+
+        #end-screen p {
+            font-size: 1.5rem;
+        }
+        
+        .btn {
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            text-decoration: none; /* لمنع ظهور خط تحت الرابط */
+            display: inline-block; /* ليتصرف كالزر */
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .start-btn {
+            background: #4CAF50;
+        }
+        .start-btn:hover {
+            background: #45a049;
+        }
+        .replay-btn {
+            background: #00BCD4;
+        }
+        .replay-btn:hover {
+            background: #00ACC1;
+        }
+        .exit-btn {
+            background: #f44336;
+        }
+        .exit-btn:hover {
+            background: #d32f2f;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div id="intro-content" class="intro-content">
+            <h1>سباق العد التنازلي</h1>
+            <p>
+                رتب الأرقام من الأكبر إلى الأصغر!
+                <br>
+                لديك 60 ثانية.
+            </p>
+            <button class="btn start-btn" onclick="startGame()">ابدأ اللعبة</button>
+        </div>
+
+        <div id="game-content" class="game-content">
+            <h1>رتب الأرقام تنازليًا!</h1>
+            <div id="game-info">
+                <div>الوقت: <span id="timer">60</span> ثانية</div>
+                <div>النقاط: <span id="score">0</span></div>
+            </div>
+            
+            <div id="number-slots" class="number-slots"></div>
+            <div id="numbers-to-sort" class="numbers-to-sort"></div>
+            
+            <p id="success-message" class="success-message">أحسنت! أكملت المرحلة بنجاح! 🎉</p>
+        </div>
+    </div>
+
+    <div id="end-screen">
+        <h2 id="end-message"></h2>
+        <p id="final-score"></p>
+        <button class="btn replay-btn" onclick="resetGame()">العب مرة أخرى</button>
+        <a href="math_home.html" class="btn exit-btn">خروج</a>
+    </div>
+
+    <script>
+        const introContent = document.getElementById('intro-content');
+        const gameContent = document.getElementById('game-content');
+        const gameInfo = document.getElementById('game-info');
+        const timerDisplay = document.getElementById('timer');
+        const scoreDisplay = document.getElementById('score');
+        const numberSlots = document.getElementById('number-slots');
+        const numbersToSort = document.getElementById('numbers-to-sort');
+        const successMessage = document.getElementById('success-message');
+        const endScreen = document.getElementById('end-screen');
+        const endMessage = document.getElementById('end-message');
+        const finalScore = document.getElementById('final-score');
+
+        let score = 0;
+        let timeLeft = 60;
+        let timerInterval;
+        let dragSrcEl = null;
+
+        function startGame() {
+            introContent.style.display = 'none';
+            gameContent.style.display = 'block';
+            score = 0;
+            timeLeft = 60;
+            scoreDisplay.textContent = score;
+            timerDisplay.textContent = timeLeft;
+            generateNewRound();
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function generateNewRound() {
+            numberSlots.innerHTML = '';
+            numbersToSort.innerHTML = '';
+            successMessage.style.display = 'none';
+            
+            const numbers = new Set();
+            while (numbers.size < 5) {
+                numbers.add(Math.floor(Math.random() * 50) + 1);
+            }
+            
+            const sortedNumbers = [...numbers].sort((a, b) => b - a); // الترتيب التنازلي
+            
+            sortedNumbers.forEach(number => {
+                const slot = document.createElement('div');
+                slot.classList.add('slot');
+                slot.dataset.value = number;
+                slot.addEventListener('dragover', handleDragOver);
+                slot.addEventListener('drop', handleDrop);
+                numberSlots.appendChild(slot);
+            });
+            
+            const shuffledNumbers = [...numbers].sort(() => Math.random() - 0.5); // خلط الأرقام
+            
+            shuffledNumbers.forEach(number => {
+                const item = document.createElement('div');
+                item.classList.add('number-item');
+                item.textContent = number;
+                item.setAttribute('draggable', true);
+                item.addEventListener('dragstart', handleDragStart);
+                numbersToSort.appendChild(item);
+            });
+        }
+
+        function handleDragStart(e) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', e.target.textContent);
+            dragSrcEl = e.target;
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const droppedNumber = e.dataTransfer.getData('text/plain');
+            const targetSlot = e.target.closest('.slot');
+            
+            if (targetSlot && targetSlot.children.length === 0) {
+                if (parseInt(droppedNumber) === parseInt(targetSlot.dataset.value)) {
+                    targetSlot.textContent = droppedNumber;
+                    dragSrcEl.remove();
+                    checkRoundCompletion();
+                }
+            }
+        }
+
+        function checkRoundCompletion() {
+            if (numbersToSort.children.length === 0) {
+                score += 10;
+                scoreDisplay.textContent = score;
+                successMessage.style.display = 'block';
+                setTimeout(generateNewRound, 1500);
+            }
+        }
+        
+        function endGame(isWinner) {
+            clearInterval(timerInterval);
+            gameContent.style.display = 'none';
+            endScreen.style.display = 'block';
+            
+            if (isWinner) {
+                endMessage.textContent = 'تهانينا! لقد فزت!';
+                endMessage.classList.add('win-message');
+            } else {
+                endMessage.textContent = 'انتهى الوقت!';
+                endMessage.classList.add('lose-message');
+            }
+            finalScore.textContent = `نقاطك النهائية: ${score}`;
+        }
+
+        function resetGame() {
+            endScreen.style.display = 'none';
+            introContent.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

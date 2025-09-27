@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طفل - نظام المصادقة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc8 50%, #c8e6c9 100%);
+            min-height: 100vh;
+            direction: rtl;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 400px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.3);
+        }
+
+        .auth-title {
+            font-size: 2rem;
+            color: #2e7d32;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .auth-subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4caf50;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #4caf50, #66bb6a);
+            color: white;
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: #4caf50;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 0.95rem;
+            padding: 5px;
+            margin: 0 5px;
+        }
+
+        .link-btn:hover {
+            color: #2e7d32;
+        }
+
+        .user-type-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .user-type {
+            padding: 20px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        .user-type:hover {
+            border-color: #4caf50;
+            background: #f1f8e9;
+        }
+
+        .user-type.active {
+            border-color: #4caf50;
+            background: #e8f5e8;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.2);
+        }
+
+        .user-type-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .user-type-label {
+            font-size: 0.9rem;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .visible {
+            display: block;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #f44336;
+        }
+
+        .warning-message {
+            background: #fff3e0;
+            color: #ef6c00;
+            border: 1px solid #ff9800;
+        }
+
+        .info-message {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #2196f3;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #4caf50, #66bb6a);
+            transition: width 0.5s ease;
+        }
+
+        .verification-code {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .code-input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+
+        .code-input:focus {
+            border-color: #4caf50;
+            background: white;
+        }
+
+        .countdown {
+            text-align: center;
+            color: #666;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+
+        .countdown.warning {
+            color: #ff9800;
+        }
+
+        .countdown.expired {
+            color: #f44336;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .auth-card {
+                padding: 30px 20px;
+            }
+            
+            .user-type-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="loginScreen" class="auth-card">
+            <div class="logo">طفل</div>
+            <h2 class="auth-title">تسجيل الدخول</h2>
+            <p class="auth-subtitle">أهلاً بك في عالم طفل التعليمي</p>
+            
+            <div class="user-type-selector">
+                <div class="user-type active" data-type="child">
+                    <span class="user-type-icon">👶</span>
+                    <div class="user-type-label">طفل</div>
+                </div>
+                <div class="user-type" data-type="parent">
+                    <span class="user-type-icon">👨‍👩‍👧‍👦</span>
+                    <div class="user-type-label">ولي أمر</div>
+                </div>
+                <div class="user-type" data-type="admin">
+                    <span class="user-type-icon">👩‍🏫</span>
+                    <div class="user-type-label">مشرف</div>
+                </div>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">اسم المستخدم أو البريد الإلكتروني</label>
+                    <input type="text" id="loginUsername" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">كلمة المرور</label>
+                    <input type="password" id="loginPassword" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+            </form>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="link-btn" onclick="showForgotPassword()">نسيت كلمة المرور؟</button>
+                <br><br>
+                <span>ليس لديك حساب؟</span>
+                <button class="link-btn" onclick="showRegister()">إنشاء حساب جديد</button>
+            </div>
+        </div>
+
+        <!-- Registration Screen -->
+        <div id="registerScreen" class="auth-card hidden">
+            <div class="logo">طفل</div>
+            <h2 class="auth-title">إنشاء حساب جديد</h2>
+            <p class="auth-subtitle">انضم إلى مجتمع طفل التعليمي</p>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="registerProgress" style="width: 0%"></div>
+            </div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerName">الاسم الكامل</label>
+                    <input type="text" id="registerName" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">البريد الإلكتروني</label>
+                    <input type="email" id="registerEmail" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerAge">العمر</label>
+                    <input type="number" id="registerAge" name="age" min="5" max="100" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">كلمة المرور</label>
+                    <input type="password" id="registerPassword" name="password" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">تأكيد كلمة المرور</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary">إنشاء الحساب</button>
+            </form>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <span>لديك حساب بالفعل؟</span>
+                <button class="link-btn" onclick="showLogin()">تسجيل الدخول</button>
+            </div>
+        </div>
+
+        <!-- Email Verification Screen -->
+        <div id="verificationScreen" class="auth-card hidden">
+            <div class="logo">طفل</div>
+            <h2 class="auth-title">تحقق من بريدك الإلكتروني</h2>
+            <p class="auth-subtitle">أدخل رمز التحقق المرسل إليك</p>
+
+            <div class="info-message">
+                تم إرسال رمز التحقق إلى: <strong id="verificationEmail"></strong>
+            </div>
+
+            <form id="verificationForm">
+                <div class="verification-code">
+                    <input type="text" class="code-input" maxlength="1" data-index="0">
+                    <input type="text" class="code-input" maxlength="1" data-index="1">
+                    <input type="text" class="code-input" maxlength="1" data-index="2">
+                    <input type="text" class="code-input" maxlength="1" data-index="3">
+                    <input type="text" class="code-input" maxlength="1" data-index="4">
+                    <input type="text" class="code-input" maxlength="1" data-index="5">
+                </div>
+                
+                <div class="countdown" id="countdown">
+                    إعادة الإرسال خلال: <span id="countdownTimer">120</span> ثانية
+                </div>
+
+                <button type="submit" class="btn btn-primary">تحقق</button>
+                <button type="button" class="btn btn-secondary" id="resendCode" onclick="resendVerificationCode()" disabled>
+                    إعادة إرسال الرمز
+                </button>
+            </form>
+        </div>
+
+        <!-- Forgot Password Screen -->
+        <div id="forgotPasswordScreen" class="auth-card hidden">
+            <div class="logo">طفل</div>
+            <h2 class="auth-title">نسيت كلمة المرور</h2>
+            <p class="auth-subtitle">أدخل بريدك الإلكتروني لإعادة تعيين كلمة المرور</p>
+
+            <form id="forgotPasswordForm">
+                <div class="form-group">
+                    <label for="forgotEmail">البريد الإلكتروني</label>
+                    <input type="email" id="forgotEmail" name="email" required>
+                </div>
+                <button type="submit" class="btn btn-primary">إرسال رابط الإعادة</button>
+            </form>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="link-btn" onclick="showLogin()">العودة إلى تسجيل الدخول</button>
+            </div>
+        </div>
+
+        <!-- Reset Password Screen -->
+        <div id="resetPasswordScreen" class="auth-card hidden">
+            <div class="logo">طفل</div>
+            <h2 class="auth-title">إعادة تعيين كلمة المرور</h2>
+            <p class="auth-subtitle">أدخل كلمة مرور جديدة</p>
+
+            <form id="resetPasswordForm">
+                <div class="form-group">
+                    <label for="newPassword">كلمة المرور الجديدة</label>
+                    <input type="password" id="newPassword" name="newPassword" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirmNewPassword">تأكيد كلمة المرور الجديدة</label>
+                    <input type="password" id="confirmNewPassword" name="confirmNewPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ كلمة المرور</button>
+            </form>
+        </div>
+
+        <!-- Success Screen -->
+        <div id="successScreen" class="auth-card hidden">
+            <div class="logo">طفل</div>
+            <h2 class="auth-title">تم بنجاح!</h2>
+            <div class="success-message" id="successMessage"></div>
+            <button class="btn btn-primary" onclick="redirectToDashboard()">الانتقال إلى لوحة التحكم</button>
+        </div>
+    </div>
+
+    <script>
+        // تتبع حالة النظام
+        let authState = {
+            currentScreen: 'login',
+            userType: 'child',
+            userEmail: '',
+            verificationToken: '',
+            countdownTimer: 120
+        };
+
+        // البيانات المحاكاة (في التطبيق الحقيقي، سيتم التعامل مع قاعدة البيانات)
+        let mockDatabase = {
+            users: [
+                { email: 'child@test.com', password: '123456', type: 'child', verified: true },
+                { email: 'parent@test.com', password: '123456', type: 'parent', verified: true },
+                { email: 'admin@test.com', password: '123456', type: 'admin', verified: true }
+            ],
+            pendingVerifications: {}
+        };
+
+        // إعداد النظام عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAuth();
+        });
+
+        function initializeAuth() {
+            setupUserTypeSelection();
+            setupFormHandlers();
+            setupVerificationCodeInput();
+        }
+
+        // إعداد اختيار نوع المستخدم
+        function setupUserTypeSelection() {
+            const userTypes = document.querySelectorAll('.user-type');
+            userTypes.forEach(type => {
+                type.addEventListener('click', function() {
+                    userTypes.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    authState.userType = this.dataset.type;
+                });
+            });
+        }
+
+        // إعداد معالجات النماذج
+        function setupFormHandlers() {
+            // نموذج تسجيل الدخول
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // نموذج التسجيل
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            
+            // نموذج التحقق
+            document.getElementById('verificationForm').addEventListener('submit', handleVerification);
+            
+            // نموذج نسيان كلمة المرور
+            document.getElementById('forgotPasswordForm').addEventListener('submit', handleForgotPassword);
+            
+            // نموذج إعادة تعيين كلمة المرور
+            document.getElementById('resetPasswordForm').addEventListener('submit', handleResetPassword);
+        }
+
+        // إعداد إدخال رمز التحقق
+        function setupVerificationCodeInput() {
+            const inputs = document.querySelectorAll('.code-input');
+            inputs.forEach((input, index) => {
+                input.addEventListener('input', function(e) {
+                    if (e.target.value.length === 1 && index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    }
+                });
+                
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Backspace' && e.target.value === '' && index > 0) {
+                        inputs[index - 1].focus();
+                    }
+                });
+            });
+        }
+
+        // معالج تسجيل الدخول
+        function handleLogin(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const username = formData.get('username');
+            const password = formData.get('password');
+
+            // محاكاة التحقق من بيانات الاعتماد
+            const user = mockDatabase.users.find(u => 
+                (u.email === username) && u.password === password && u.type === authState.userType
+            );
+
+            if (user) {
+                if (user.verified) {
+                    showSuccess('تم تسجيل الدخول بنجاح!');
+                } else {
+                    authState.userEmail = user.email;
+                    sendVerificationCode();
+                    showVerification();
+                }
+            } else {
+                showMessage('error', 'بيانات الدخول غير صحيحة. يرجى المحاولة مرة أخرى.');
+            }
+        }
+
+        // معالج التسجيل
+        function handleRegister(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            // التحقق من صحة البيانات
+            if (!validateRegistrationForm(formData)) {
+                return;
+            }
+
+            const email = formData.get('email');
+            
+            // التحقق من عدم وجود البريد مسبقاً
+            if (mockDatabase.users.some(u => u.email === email)) {
+                showMessage('error', 'البريد الإلكتروني مستخدم بالفعل!');
+                return;
+            }
+
+            // إنشاء المستخدم الجديد
+            const newUser = {
+                email: email,
+                password: formData.get('password'),
+                name: formData.get('name'),
+                age: formData.get('age'),
+                type: authState.userType,
+                verified: false
+            };
+
+            mockDatabase.users.push(newUser);
+            authState.userEmail = email;
+            
+            // إرسال رمز التحقق
+            sendVerificationCode();
+            showVerification();
+        }
+
+        // التحقق من صحة نموذج التسجيل
+        function validateRegistrationForm(formData) {
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirmPassword');
+            const age = parseInt(formData.get('age'));
+
+            if (password !== confirmPassword) {
+                showMessage('error', 'كلمات المرور غير متطابقة!');
+                return false;
+            }
+
+            if (password.length < 6) {
+                showMessage('error', 'كلمة المرور يجب أن تكون 6 أحرف على الأقل!');
+                return false;
+            }
+
+            if (authState.userType === 'child' && (age < 5 || age > 17)) {
+                showMessage('error', 'عمر الطفل يجب أن يكون بين 5 و 17 سنة!');
+                return false;
+            }
+
+            updateRegistrationProgress(100);
+            return true;
+        }
+
+        // تحديث شريط تقدم التسجيل
+        function updateRegistrationProgress(percentage) {
+            document.getElementById('registerProgress').style.width = percentage + '%';
+        }
+
+        // إرسال رمز التحقق
+        function sendVerificationCode() {
+            const code = Math.floor(100000 + Math.random() * 900000).toString();
+            mockDatabase.pendingVerifications[authState.userEmail] = {
+                code: code,
+                expiry: Date.now() + 120000 // دقيقتان
+            };
+            
+            console.log(`رمز التحقق لـ ${authState.userEmail}: ${code}`);
+            showMessage('info', `تم إرسال رمز التحقق إلى ${authState.userEmail}`);
+        }
+
+        // معالج التحقق من الرمز
+        function handleVerification(e) {
+            e.preventDefault();
+            
+            const inputs = document.querySelectorAll('.code-input');
+            const code = Array.from(inputs).map(input => input.value).join('');
+            
+            if (code.length !== 6) {
+                showMessage('error', 'يرجى إدخال رمز التحقق كاملاً!');
+                return;
+            }
+
+            const verification = mockDatabase.pendingVerifications[authState.userEmail];
+            
+            if (!verification) {
+                showMessage('error', 'لم يتم العثور على رمز تحقق! يرجى طلب رمز جديد.');
+                return;
+            }
+
+            if (Date.now() > verification.expiry) {
+                showMessage('error', 'انتهت صلاحية رمز التحقق! يرجى طلب رمز جديد.');
+                return;
+            }
+
+            if (code === verification.code) {
+                // تفعيل الحساب
+                const user = mockDatabase.users.find(u => u.email === authState.userEmail);
+                if (user) {
+                    user.verified = true;
+                }
+                delete mockDatabase.pendingVerifications[authState.userEmail];
+                showSuccess('تم تفعيل حسابك بنجاح!');
+            } else {
+                showMessage('error', 'رمز التحقق غير صحيح!');
+            }
+        }
+
+        // إعادة إرسال رمز التحقق
+        function resendVerificationCode() {
+            sendVerificationCode();
+            startCountdown();
+            showMessage('success', 'تم إعادة إرسال رمز التحقق!');
+        }
+
+        // بدء العد التنازلي
+        function startCountdown() {
+            authState.countdownTimer = 120;
+            const resendBtn = document.getElementById('resendCode');
+            const countdownEl = document.getElementById('countdownTimer');
+            const countdownContainer = document.getElementById('countdown');
+            
+            resendBtn.disabled = true;
+            
+            const interval = setInterval(() => {
+                authState.countdownTimer--;
+                countdownEl.textContent = authState.countdownTimer;
+                
+                if (authState.countdownTimer <= 30) {
+                    countdownContainer.classList.add('warning');
+                }
+                
+                if (authState.countdownTimer <= 0) {
+                    clearInterval(interval);
+                    resendBtn.disabled = false;
+                    countdownContainer.classList.add('expired');
+                    countdownContainer.innerHTML = 'انتهت صلاحية الرمز - يرجى طلب رمز جديد';
+                }
+            }, 1000);
+        }
+
+        // معالج نسيان كلمة المرور
+        function handleForgotPassword(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const email = formData.get('email');
+            
+            const user = mockDatabase.users.find(u => u.email === email);
+            if (user) {
+                authState.userEmail = email;
+                showMessage('success', 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني!');
+                setTimeout(() => {
+                    showResetPassword();
+                }, 2000);
+            } else {
+                showMessage('error', 'البريد الإلكتروني غير مسجل في النظام!');
+            }
+        }
+
+        // معالج إعادة تعيين كلمة المرور
+        function handleResetPassword(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const newPassword = formData.get('newPassword');
+            const confirmPassword = formData.get('confirmNewPassword');
+            
+            if (newPassword !== confirmPassword) {
+                showMessage('error', 'كلمات المرور غير متطابقة!');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                showMessage('error', 'كلمة المرور يجب أن تكون 6 أحرف على الأقل!');
+                return;
+            }
+
+            const user = mockDatabase.users.find(u => u.email === authState.userEmail);
+            if (user) {
+                user.password = newPassword;
+                showSuccess('تم تغيير كلمة المرور بنجاح!');
+            }
+        }
+
+        // عرض الشاشات المختلفة
+        function showScreen(screenName) {
+            document.querySelectorAll('.auth-card').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            document.getElementById(screenName + 'Screen').classList.remove('hidden');
+            authState.currentScreen = screenName;
+        }
+
+        function showLogin() {
+            showScreen('login');
+        }
+
+        function showRegister() {
+            showScreen('register');
+            updateRegistrationProgress(0);
+        }
+
+        function showVerification() {
+            showScreen('verification');
+            document.getElementById('verificationEmail').textContent = authState.userEmail;
+            startCountdown();
+        }
+
+        function showForgotPassword() {
+            showScreen('forgotPassword');
+        }
+
+        function showResetPassword() {
+            showScreen('resetPassword');
+        }
+
+        function showSuccess(message) {
+            showScreen('success');
+            document.getElementById('successMessage').textContent = message;
+        }
+
+        // عرض الرسائل
+        function showMessage(type, text) {
+            // إزالة الرسائل السابقة
+            const existingMessages = document.querySelectorAll('.message');
+            existingMessages.forEach(msg => msg.remove());
+            
+            // إنشاء رسالة جديدة
+            const message = document.createElement('div');
+            message.className = `message ${type}-message`;
+            message.textContent = text;
+            
+            // إضافة الرسالة إلى الشاشة الحالية
+            const currentScreen = document.getElementById(authState.currentScreen + 'Screen');
+            const firstForm = currentScreen.querySelector('form');
+            if (firstForm) {
+                currentScreen.insertBefore(message, firstForm);
+            } else {
+                const subtitle = currentScreen.querySelector('.auth-subtitle');
+                if (subtitle) {
+                    subtitle.parentNode.insertBefore(message, subtitle.nextSibling);
+                }
+            }
+            
+            // إزالة الرسالة تلقائياً بعد 5 ثوانِ
+            setTimeout(() => {
+                if (message.parentNode) {
+                    message.remove();
+                }
+            }, 5000);
+        }
+
+        // توجيه إلى لوحة التحكم
+        function redirectToDashboard() {
+            // في التطبيق الحقيقي، سيتم التوجيه إلى لوحة التحكم المناسبة
+            const dashboards = {
+                child: 'dashboard-child.html',
+                parent: 'dashboard-parent.html', 
+                admin: 'dashboard-admin.html'
+            };
+            
+            showMessage('info', `سيتم توجيهك إلى لوحة تحكم ${authState.userType}...`);
+            
+            setTimeout(() => {
+                // محاكاة التوجيه
+                alert(`مرحباً! سيتم توجيهك إلى ${dashboards[authState.userType]} في التطبيق الحقيقي`);
+                
+                // إعادة تعيين النظام للعرض التوضيحي
+                resetSystem();
+            }, 2000);
+        }
+
+        // إعادة تعيين النظام
+        function resetSystem() {
+            authState = {
+                currentScreen: 'login',
+                userType: 'child',
+                userEmail: '',
+                verificationToken: '',
+                countdownTimer: 120
+            };
+            
+            // تنظيف النماذج
+            document.querySelectorAll('form').forEach(form => form.reset());
+            document.querySelectorAll('.code-input').forEach(input => input.value = '');
+            
+            // إعادة تعيين اختيار نوع المستخدم
+            document.querySelectorAll('.user-type').forEach(type => {
+                type.classList.remove('active');
+            });
+            document.querySelector('.user-type[data-type="child"]').classList.add('active');
+            
+            showLogin();
+        }
+
+        // مراقبة تقدم التسجيل في الوقت الفعلي
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerForm = document.getElementById('registerForm');
+            if (registerForm) {
+                const inputs = registerForm.querySelectorAll('input[required]');
+                
+                inputs.forEach(input => {
+                    input.addEventListener('input', function() {
+                        let filledFields = 0;
+                        inputs.forEach(inp => {
+                            if (inp.value.trim() !== '') filledFields++;
+                        });
+                        
+                        const progress = (filledFields / inputs.length) * 80; // 80% للحقول، 20% للتحقق
+                        updateRegistrationProgress(progress);
+                    });
+                });
+            }
+        });
+
+        // تحسين تجربة المستخدم مع رسائل التحقق المباشر
+        document.addEventListener('DOMContentLoaded', function() {
+            // التحقق من قوة كلمة المرور
+            const passwordInputs = document.querySelectorAll('input[type="password"]');
+            passwordInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    if (this.name === 'password' || this.name === 'newPassword') {
+                        checkPasswordStrength(this);
+                    }
+                });
+            });
+
+            // التحقق من تطابق كلمات المرور
+            const confirmInputs = document.querySelectorAll('input[name="confirmPassword"], input[name="confirmNewPassword"]');
+            confirmInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    checkPasswordMatch(this);
+                });
+            });
+
+            // التحقق من صحة البريد الإلكتروني
+            const emailInputs = document.querySelectorAll('input[type="email"]');
+            emailInputs.forEach(input => {
+                input.addEventListener('blur', function() {
+                    checkEmailValidity(this);
+                });
+            });
+        });
+
+        function checkPasswordStrength(input) {
+            const password = input.value;
+            const strengthIndicator = getOrCreateStrengthIndicator(input);
+            
+            let strength = 0;
+            let message = '';
+            
+            if (password.length >= 6) strength += 25;
+            if (password.match(/[a-z]/)) strength += 25;
+            if (password.match(/[A-Z]/)) strength += 25;
+            if (password.match(/[0-9]/)) strength += 25;
+            
+            if (strength < 50) {
+                message = 'كلمة مرور ضعيفة';
+                strengthIndicator.className = 'password-strength weak';
+            } else if (strength < 75) {
+                message = 'كلمة مرور متوسطة';
+                strengthIndicator.className = 'password-strength medium';
+            } else {
+                message = 'كلمة مرور قوية';
+                strengthIndicator.className = 'password-strength strong';
+            }
+            
+            strengthIndicator.textContent = message;
+        }
+
+        function checkPasswordMatch(confirmInput) {
+            const passwordInput = confirmInput.closest('form').querySelector('input[name="password"], input[name="newPassword"]');
+            const matchIndicator = getOrCreateMatchIndicator(confirmInput);
+            
+            if (confirmInput.value === '') {
+                matchIndicator.style.display = 'none';
+                return;
+            }
+            
+            if (confirmInput.value === passwordInput.value) {
+                matchIndicator.textContent = 'كلمات المرور متطابقة ✓';
+                matchIndicator.className = 'password-match success';
+            } else {
+                matchIndicator.textContent = 'كلمات المرور غير متطابقة ✗';
+                matchIndicator.className = 'password-match error';
+            }
+            
+            matchIndicator.style.display = 'block';
+        }
+
+        function checkEmailValidity(input) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const validityIndicator = getOrCreateValidityIndicator(input);
+            
+            if (input.value === '') {
+                validityIndicator.style.display = 'none';
+                return;
+            }
+            
+            if (emailRegex.test(input.value)) {
+                validityIndicator.textContent = 'بريد إلكتروني صحيح ✓';
+                validityIndicator.className = 'email-validity success';
+            } else {
+                validityIndicator.textContent = 'بريد إلكتروني غير صحيح ✗';
+                validityIndicator.className = 'email-validity error';
+            }
+            
+            validityIndicator.style.display = 'block';
+        }
+
+        function getOrCreateStrengthIndicator(input) {
+            let indicator = input.parentNode.querySelector('.password-strength');
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.className = 'password-strength';
+                input.parentNode.appendChild(indicator);
+            }
+            return indicator;
+        }
+
+        function getOrCreateMatchIndicator(input) {
+            let indicator = input.parentNode.querySelector('.password-match');
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.className = 'password-match';
+                input.parentNode.appendChild(indicator);
+            }
+            return indicator;
+        }
+
+        function getOrCreateValidityIndicator(input) {
+            let indicator = input.parentNode.querySelector('.email-validity');
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.className = 'email-validity';
+                input.parentNode.appendChild(indicator);
+            }
+            return indicator;
+        }
+
+        // إضافة أنماط للمؤشرات
+        const style = document.createElement('style');
+        style.textContent = `
+            .password-strength, .password-match, .email-validity {
+                font-size: 0.8rem;
+                margin-top: 5px;
+                padding: 5px;
+                border-radius: 5px;
+                text-align: center;
+            }
+            
+            .password-strength.weak, .password-match.error, .email-validity.error {
+                background: #ffebee;
+                color: #c62828;
+                border: 1px solid #f44336;
+            }
+            
+            .password-strength.medium {
+                background: #fff3e0;
+                color: #ef6c00;
+                border: 1px solid #ff9800;
+            }
+            
+            .password-strength.strong, .password-match.success, .email-validity.success {
+                background: #e8f5e8;
+                color: #2e7d32;
+                border: 1px solid #4caf50;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

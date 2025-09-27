@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ساعة الرياضيات</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --play-btn-start: #ff6b6b;
+            --play-btn-end: #ee5a52;
+            --correct-color: #2ECC71;
+            --incorrect-color: #C0392B;
+            --card-color: rgba(255, 255, 255, 0.95);
+            --text-color: #212121;
+            --size: 280px; /* حجم الساعة */
+            --bg: linear-gradient(135deg,#a8c0ff 0%, #3f2b96 100%);
+            --face: #fff;
+            --accent: #222;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background: var(--card-color);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 600px;
+            min-height: 600px;
+            animation: bounceIn 1s;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.8s ease-in-out;
+            min-height: 500px;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounceIn {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        h1 {
+            font-size: 3.5em;
+            color: white;
+            text-shadow: 3px 3px 5px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 2.5em;
+            color: var(--text-color);
+            text-shadow: none;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1.2em;
+            color: var(--text-color);
+            margin: 10px 0 20px;
+            font-weight: bold;
+        }
+
+        p.intro-text {
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+        }
+
+        .play-btn {
+            padding: 15px 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(45deg, var(--play-btn-start), var(--play-btn-end));
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+            text-decoration: none; /* لإزالة الخط تحت الرابط */
+            display: inline-block; /* لجعله يتصرف كزر */
+        }
+
+        .play-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            background: linear-gradient(45deg, var(--play-btn-end), var(--play-btn-start));
+        }
+
+        .riddle-question {
+            font-size: 1.8em;
+            color: var(--text-color);
+            margin: 20px 0;
+            line-height: 1.5;
+        }
+
+        /* أنماط الساعة الجديدة */
+        .clock-wrap {
+            width: var(--size);
+            height: var(--size);
+            position: relative;
+            display: grid;
+            place-items: center;
+            margin-top: 20px; /* تم تعديل الهامش لرفع الساعة قليلاً */
+        }
+
+        .clock {
+            width: 92%;
+            height: 92%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 20%, #fff 0%, #f8f9ff 30%, #eef2ff 100%);
+            box-shadow: 0 8px 30px rgba(15,15,30,0.35), inset 0 6px 12px rgba(255,255,255,0.6);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .center-dot {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent);
+            z-index: 6;
+            box-shadow: 0 0 0 6px rgba(34,34,34,0.06);
+        }
+
+        /* العقارب */
+        .hand {
+            position: absolute;
+            transform-origin: 50% 100%;
+            bottom: 50%;
+            left: 50%;
+            transition: transform 0.5s cubic-bezier(0.4, 2.3, 0.6, 1);
+        }
+        .hand.hour {
+            width: 6px;
+            height: 30%;
+            background: var(--accent);
+            border-radius: 6px;
+            z-index: 4;
+            transform: translateX(-50%) rotate(0deg);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+        .hand.minute {
+            width: 4px;
+            height: 42%;
+            background: #444;
+            border-radius: 4px;
+            z-index: 5;
+            transform: translateX(-50%) rotate(0deg);
+        }
+        .hand.second {
+            width: 2px;
+            height: 46%;
+            background: #e74c3c;
+            border-radius: 2px;
+            z-index: 7;
+            transform: translateX(-50%) rotate(0deg);
+        }
+        .hand.second::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 100%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e74c3c;
+        }
+
+        /* الأرقام */
+        .numbers {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            display: block;
+        }
+        .numbers span {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform-origin: 0 0;
+            display: block;
+            width: 30px;
+            height: 30px;
+            margin: -15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #222;
+        }
+
+        /* علامات الدقائق */
+        .ticks {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+        }
+        .ticks i {
+            position: absolute;
+            left: 50%;
+            top: 6%;
+            width: 2px;
+            height: 8px;
+            background: rgba(0,0,0,0.35);
+            transform-origin: 50% 200%;
+        }
+        .ticks i.minor {
+            height: 5px;
+            opacity: 0.6;
+        }
+
+        /* العرض الرقمي */
+        .digital {
+            position: absolute;
+            bottom: -48px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.12);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            color: #fff;
+            backdrop-filter: blur(6px);
+        }
+
+        .options-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option-button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 1.5em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .option-button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        #feedback-message {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.2em;
+            min-height: 2em;
+            color: var(--text-color);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div id="intro-screen" class="screen active">
+            <h1 style="color:var(--text-color); text-shadow:none; font-size: 2.5em;">ساعة الرياضيات</h1>
+            <p class="intro-text" style="color:var(--text-color); text-shadow:none;">مرحباً بك في تحدي الوقت! هل أنت مستعد لتكون سيد الزمن وتحسب الوقت بدقة؟</p>
+            <div class="clock-wrap" aria-label="ساعة تناظرية">
+                <div class="clock" id="intro-clock">
+                    <div class="center-dot" aria-hidden="true"></div>
+                    <div class="hand hour" id="introHourHand"></div>
+                    <div class="hand minute" id="introMinuteHand"></div>
+                    <div class="hand second" id="introSecondHand"></div>
+                    <div class="numbers" id="intro-numbers" aria-hidden="true"></div>
+                    <div class="ticks" id="intro-ticks" aria-hidden="true"></div>
+                </div>
+            </div>
+            <button onclick="window.startGame()" class="play-btn">ابدأ اللعب</button>
+            <a href="math_home.html" class="play-btn" style="margin-top: 1.5rem; text-decoration: none;">العودة للقائمة الرئيسية</a>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <h2 id="level-title"></h2>
+            <div class="clock-wrap" aria-label="ساعة الألغاز">
+                <div class="clock" id="game-clock">
+                    <div class="center-dot" aria-hidden="true"></div>
+                    <div class="hand hour" id="gameHourHand"></div>
+                    <div class="hand minute" id="gameMinuteHand"></div>
+                    <div class="numbers" id="game-numbers" aria-hidden="true"></div>
+                    <div class="ticks" id="game-ticks" aria-hidden="true"></div>
+                </div>
+            </div>
+            <p id="question-text" class="riddle-question"></p>
+            <div id="options-container" class="options-container"></div>
+            <p id="feedback-message"></p>
+        </div>
+
+        <div id="end-screen" class="screen">
+            <h1 style="color:var(--text-color); text-shadow:none;">تهانينا!</h1>
+            <p style="color:var(--text-color);">لقد أثبت أنك سيد الوقت! أنت عبقري الرياضيات!</p>
+            <button onclick="window.restartGame()" class="play-btn">العب مرة أخرى</button>
+            <a href="math_home.html" class="play-btn" style="margin-top: 1.5rem; text-decoration: none;">العودة للقائمة الرئيسية</a>
+        </div>
+    </div>
+    <script>
+        const levels = [
+            {
+                question: "ما هو الوقت بعد ساعتين؟",
+                start_time: "10:00",
+                correct_answer: "12:00",
+                options: ["11:00", "12:00", "1:00"]
+            },
+            {
+                question: "ما هو الوقت بعد 30 دقيقة؟",
+                start_time: "02:30",
+                correct_answer: "03:00",
+                options: ["02:00", "03:00", "03:30"]
+            },
+            {
+                question: "ما هو الوقت قبل 45 دقيقة؟",
+                start_time: "05:00",
+                correct_answer: "04:15",
+                options: ["04:00", "04:30", "04:15"]
+            },
+            {
+                question: "إذا كانت الساعة الآن 2:00، وذهب أحمد للنوم بعد 3 ساعات واستيقظ بعد 8 ساعات، فما هو الوقت الذي استيقظ فيه؟",
+                start_time: "02:00",
+                correct_answer: "13:00",
+                options: ["12:00", "13:00", "14:00"]
+            },
+             {
+                question: "ما هو الوقت في المساء (PM) إذا كانت الساعة الآن 14:00 (نظام الـ 24 ساعة)؟",
+                start_time: "14:00",
+                correct_answer: "02:00 PM",
+                options: ["01:00 PM", "02:00 PM", "03:00 PM"]
+            },
+            {
+                question: "إذا بدأت رحلتك في الساعة 9:00 صباحاً واستغرقت 3 ساعات ونصف، متى ستصل؟",
+                start_time: "09:00",
+                correct_answer: "12:30",
+                options: ["12:00", "12:30", "1:00"]
+            }
+        ];
+
+        let currentLevel = 0;
+        let realTimeClockInterval;
+
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackMessage = document.getElementById('feedback-message');
+        
+        // عناصر الساعة التفاعلية في شاشة اللعب
+        const gameHourHand = document.getElementById('gameHourHand');
+        const gameMinuteHand = document.getElementById('gameMinuteHand');
+
+        // عناصر الساعة في شاشة المقدمة
+        const introHourHand = document.getElementById('introHourHand');
+        const introMinuteHand = document.getElementById('introMinuteHand');
+        const introSecondHand = document.getElementById('introSecondHand');
+        
+        // دوال مساعدة لإنشاء عناصر الساعة الجديدة
+        function createClockElements(containerId) {
+            const numbersEl = document.getElementById(containerId + '-numbers');
+            const ticksEl = document.getElementById(containerId + '-ticks');
+            const handType = containerId.includes('intro') ? 'intro' : 'game';
+
+            for (let n = 1; n <= 12; n++){
+                const span = document.createElement('span');
+                span.textContent = n;
+                const angle = (n * 30) - 90;
+                span.style.transform = `rotate(${angle}deg) translate(120px) rotate(${ -angle }deg)`;
+                numbersEl.appendChild(span);
+            }
+
+            for (let i = 0; i < 60; i++){
+                const mark = document.createElement('i');
+                const angle = (i * 6);
+                mark.style.transform = `rotate(${angle}deg)`;
+                if (i % 5 !== 0) { mark.classList.add('minor'); mark.style.height='6px'; mark.style.top='4.5%'; }
+                else { mark.style.height='12px'; mark.style.top='3%'; }
+                ticksEl.appendChild(mark);
+            }
+        }
+
+        // إنشاء عناصر الساعة عند تحميل الصفحة
+        createClockElements('intro');
+        createClockElements('game');
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        window.startGame = function() {
+            clearInterval(realTimeClockInterval);
+            showScreen('game-screen');
+            loadLevel(currentLevel);
+        }
+
+        function loadLevel(index) {
+            if (index >= levels.length) {
+                showScreen('end-screen');
+                return;
+            }
+
+            const level = levels[index];
+            questionText.textContent = level.question;
+            optionsContainer.innerHTML = '';
+            feedbackMessage.textContent = '';
+            
+            // Set initial clock time for the puzzle
+            setClockHands(level.start_time, gameHourHand, gameMinuteHand);
+            
+            const shuffledOptions = shuffleArray(level.options);
+            
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.classList.add('option-button');
+                button.textContent = option;
+                button.onclick = () => checkAnswer(option, level.correct_answer, level.start_time);
+                optionsContainer.appendChild(button);
+            });
+        }
+        
+        function setClockHands(timeString, hHand, mHand) {
+            let [time, period] = timeString.split(' ');
+            let [hours, minutes] = time.split(':').map(Number);
+            let seconds = 0;
+            
+            if (period === 'PM' && hours !== 12) {
+                hours += 12;
+            } else if (period === 'AM' && hours === 12) {
+                hours = 0;
+            }
+
+            const hourDeg = ((hours % 12) + minutes/60 + seconds/3600) * 30;
+            const minuteDeg = (minutes + seconds/60) * 6;
+            
+            hHand.style.transform = `translateX(-50%) rotate(${hourDeg}deg)`;
+            mHand.style.transform = `translateX(-50%) rotate(${minuteDeg}deg)`;
+        }
+
+        function updateRealTimeClock() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+
+            const secAngle = seconds * 6;
+            const minAngle = (minutes + seconds/60) * 6;
+            const hourAngle = ((hours % 12) + minutes/60 + seconds/3600) * 30;
+
+            introSecondHand.style.transform = `translateX(-50%) rotate(${secAngle}deg)`;
+            introMinuteHand.style.transform = `translateX(-50%) rotate(${minAngle}deg)`;
+            introHourHand.style.transform = `translateX(-50%) rotate(${hourAngle}deg)`;
+        }
+
+        function checkAnswer(selectedAnswer, correctAnswer, startTime) {
+            setClockHands(selectedAnswer, gameHourHand, gameMinuteHand);
+            const isCorrect = selectedAnswer === correctAnswer;
+
+            if (isCorrect) {
+                feedbackMessage.textContent = "إجابة رائعة! لقد حللت اللغز بسرعة!";
+                feedbackMessage.style.color = "#2ECC71";
+                
+                setTimeout(() => {
+                    currentLevel++;
+                    loadLevel(currentLevel);
+                }, 1500);
+            } else {
+                feedbackMessage.textContent = "أوه... لا بأس. حاول مرة أخرى!";
+                feedbackMessage.style.color = "#C0392B";
+
+                setTimeout(() => {
+                    setClockHands(startTime, gameHourHand, gameMinuteHand);
+                    feedbackMessage.textContent = '';
+                }, 1500);
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        window.restartGame = function() {
+            currentLevel = 0;
+            showScreen('intro-screen');
+            updateRealTimeClock();
+            realTimeClockInterval = setInterval(updateRealTimeClock, 1000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            showScreen('intro-screen');
+            updateRealTimeClock();
+            realTimeClockInterval = setInterval(updateRealTimeClock, 1000);
+        });
+    </script>
+</body>
+</html>

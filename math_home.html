@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ألعاب الرياضيات المرحة للأطفال</title>
+    <style>
+        /* الأنماط (CSS) كما هي في الكود الأصلي */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl; /* تأكيد الاتجاه من اليمين لليسار */
+            text-align: right;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: bounce 2s infinite;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .games-grid {
+            /* أنماط Flexbox لتوسيط طبيعي */
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            padding: 20px;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+            flex-basis: 280px; /* تحديد عرض أساسي للعنصر */
+            flex-grow: 1; /* السماح للعناصر بالنمو لملء الفراغات */
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #ff9a9e, #fecfef, #fecfef, #ff9a9e);
+            z-index: -1;
+            transition: opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+            border-color: #ff6b6b;
+        }
+
+        .game-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .game-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .game-card h3 {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .game-card p {
+            color: #666;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        .numbers-section .game-card:hover {
+            border-color: #4ecdc4;
+        }
+
+        .operations-section .game-card:hover {
+            border-color: #45b7d1;
+        }
+
+        .logic-section .game-card:hover {
+            border-color: #f7b731;
+        }
+
+        .geometry-section .game-card:hover {
+            border-color: #5f27cd;
+        }
+
+        .interactive-section .game-card:hover {
+            border-color: #ff9ff3;
+        }
+
+        .play-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            text-decoration: none; /* لمنع الخط تحت الرابط */
+            display: inline-block; /* ليتصرف كالزر */
+        }
+
+        .play-btn:hover {
+            background: linear-gradient(45deg, #ee5a52, #ff6b6b);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-number {
+            position: absolute;
+            font-size: 2rem;
+            color: rgba(255,255,255,0.1);
+            animation: floatAround 20s infinite linear;
+        }
+
+        @keyframes floatAround {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .games-grid {
+                /* إزالة الأنماط القديمة للجوال والاكتفاء بأنماط Flexbox الجديدة */
+                gap: 20px;
+                padding: 10px;
+            }
+            
+            .game-card {
+                padding: 20px;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+        }
+
+        .search-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 30px;
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .search-box::placeholder {
+            color: #999;
+        }
+
+        /* أنماط إضافية لعرض اللعبة */
+        #game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            margin-top: 40px;
+            display: none;
+        }
+
+        .game-area {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .game-input {
+            padding: 10px;
+            font-size: 1.5rem;
+            width: 150px;
+            text-align: center;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+        }
+
+        .game-controls {
+            margin-top: 20px;
+        }
+        .game-controls button {
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 0 5px;
+            transition: background 0.3s ease;
+        }
+        .game-controls button:hover {
+            background: #39a69d;
+        }
+        .game-status {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <audio id="clickSound" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" preload="auto"></audio>
+
+    <div class="floating-elements">
+        <div class="floating-number" style="right: 10%; animation-delay: 0s;">1</div>
+        <div class="floating-number" style="right: 20%; animation-delay: 5s;">+</div>
+        <div class="floating-number" style="right: 30%; animation-delay: 10s;">2</div>
+        <div class="floating-number" style="right: 40%; animation-delay: 15s;">÷</div>
+        <div class="floating-number" style="right: 50%; animation-delay: 3s;">3</div>
+        <div class="floating-number" style="right: 60%; animation-delay: 8s;">×</div>
+        <div class="floating-number" style="right: 70%; animation-delay: 12s;">4</div>
+        <div class="floating-number" style="right: 80%; animation-delay: 7s;">-</div>
+        <div class="floating-number" style="right: 90%; animation-delay: 18s;">5</div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1> ألعاب الرياضيات المرحة 🎮</h1>
+            <p>تعلم الرياضيات بطريقة ممتعة وتفاعلية!</p>
+        </div>
+
+        <div class="search-container">
+            <input type="text" class="search-box" placeholder="🔍 ابحث عن لعبتك المفضلة..." onkeyup="searchGames(this.value)">
+        </div>
+
+        <div id="game-container"></div>
+        
+        <div class="section numbers-section">
+            <h2 class="section-title"> الأعداد والعد </h2>
+            <div class="games-grid" id="numbers-grid">
+                <div class="game-card" data-name="صيد الأرقام">
+                    <span class="game-icon">🎯</span>
+                    <h3>صيد الأرقام</h3>
+                    <p>يسقط أرقام من السماء، اضغط على الرقم الصحيح واجمع النقاط!</p>
+                    <button class="play-btn" onclick="playGame('صيد الأرقام')">العب الآن!</button>
+                </div>
+                
+                <div class="game-card" data-name="قفز على الأعداد الزوجية">
+                    <span class="game-icon">🦘</span>
+                    <h3>قفز على الأعداد الزوجية</h3>
+                    <p>أرضية أرقام، اقفز فقط على الأرقام الزوجية!</p>
+                    <a href="game_even_numbers.html" class="play-btn" style="text-decoration: none;">
+    العب الآن!
+</a>
+                </div>
+                
+                
+                
+                <div class="game-card" data-name="سباق العد التنازلي">
+                    <span class="game-icon">🏃</span>
+                    <h3>سباق العد التنازلي</h3>
+                    <p>رتب الأرقام تنازليًا بسرعة قبل انتهاء الوقت!</p>
+                    <a href="رتب لي الارقام تنازليا.html" class="play-btn" style="text-decoration: none;">
+    العب الآن!
+</a>
+                </div>
+                
+                
+                
+                <div class="game-card" data-name="جرّ الرقم">
+                    <span class="game-icon">🖱️</span>
+                    <h3>جرّ الرقم</h3>
+                    <p>اسحب الرقم الصحيح لمكانه الفارغ في خط الأعداد!</p>
+                    <a href="جر الرقم.html" class="play-btn" style="text-decoration: none;">
+    العب الآن!
+</a>
+                </div>
+                
+                
+                
+                <div class="game-card" data-name="ذاكرة الأعداد">
+                    <span class="game-icon">🧠</span>
+                    <h3>ذاكرة الأعداد</h3>
+                    <p>لعبة بطاقات لمطابقة الرقم مع صورته!</p>
+                    <a href="الارقام المتشابهه.html" class="play-btn" style="text-decoration: none;">
+    العب الآن!
+</a>
+                </div>
+                
+            
+            </div>
+        </div>
+
+        <div class="section operations-section">
+            <h2 class="section-title">➕➖✖️➗ العمليات الحسابية </h2>
+            <div class="games-grid" id="operations-grid">
+                <div class="game-card" data-name="مسائل سريعة">
+                    <span class="game-icon">⚡</span>
+                    <h3>مسائل سريعة</h3>
+                    <p>تظهر مسألة حسابية واضغط على الجواب الصحيح بسرعة!</p>
+                    <a href="المسائل السريعه.html" class="play-btn" style="text-decoration: none;">
+    العب الآن!
+</a>
+                </div>
+                
+                
+                
+                
+                
+                <div class="game-card" data-name="مطابقة الجمع">
+                    <span class="game-icon">🧲</span>
+                    <h3>مطابقة الجمع</h3>
+                    <p>اسحب المسألة إلى مربع النتيجة الصحيحة!</p>
+                    <a href="لعبة سحب الاجابه الصحيحه.html" class="play-btn" style="text-decoration: none;">
+    العب الآن!
+</a>
+                </div>
+                
+                <div class="game-card" data-name="بنك الطرح">
+                    <span class="game-icon">🏦</span>
+                    <h3>بنك الطرح</h3>
+                    <p>اشتر الألعاب باستخدام عمليات الطرح للنقود!</p>
+                    <a href="لعبة الطرح بشراء الالعاب1.html" class="play-btn" style="text-decoration: none;">
+    العب الآن!
+</a>
+                </div>
+                
+                <div class="game-card" data-name="صيد الضرب">
+                    <span class="game-icon">🎣</span>
+                    <h3>صيد الضرب</h3>
+                    <p>اضغط على السمكة التي تحمل ناتج عملية الضرب!</p>
+                    <a href="game_fish.html" class="play-btn" style="text-decoration: none;">
+    العب الآن!
+</a>
+                </div>
+                
+            
+                
+                
+                
+            </div>
+        </div>
+
+        <div class="section logic-section">
+            <h2 class="section-title">🧠 المنطق والأنماط </h2>
+            <div class="games-grid" id="logic-grid">
+                <div class="game-card" data-name="اكمل النمط">
+                    <span class="game-icon">🔗</span>
+                    <h3>أكمل النمط</h3>
+                    <p>صور وأشكال متسلسلة، أكمل الشكل الناقص!</p>
+                    <a href="لعبة النمط.html" class="play-btn" style="text-decoration: none;">
+                        العب الآن!
+                    </a>
+                </div>
+                
+                <div class="game-card" data-name="ألغاز المتواليات">
+                    <span class="game-icon">🧮</span>
+                    <h3>ألغاز المتواليات</h3>
+                    <p>أكمل الأعداد في التسلسل (2،4،6،_)!</p>
+                    <a href="لعبة المتاوليات .html" class="play-btn" style="text-decoration: none;">
+                        العب الآن!
+                    </a>
+                </div>
+                
+                <div class="game-card" data-name="لغز الرياضيات">
+                    <span class="game-icon">🤔</span>
+                    <h3>لغز الرياضيات</h3>
+                    <p>أسئلة منطقية بسيطة لتنمية التفكير!</p>
+                    <a href="لعبة الغاز الرياضيات .html" class="play-btn" style="text-decoration: none;">
+                        العب الآن!
+                    </a>
+                </div>
+                
+                <div class="game-card" data-name="ألوان وأرقام">
+                    <span class="game-icon">🌈</span>
+                    <h3>ألوان وأرقام</h3>
+                    <p>طابق كل رقم مع لونه الصحيح!</p>
+                    <a href="ألوان وأرقام.html" class="play-btn" style="text-decoration: none;">
+                        العب الآن!
+                    </a>
+                </div>
+                
+                
+                
+                
+                <div class="game-card" data-name="ساعة الرياضيات">
+                    <span class="game-icon">🕐</span>
+                    <h3>ساعة الرياضيات</h3>
+                    <p>أسئلة عن الوقت: "ما الوقت بعد ساعتين؟"</p>
+                    <a href="لعبة الساعه .html" class="play-btn" style="text-decoration: none;">
+                        العب الآن!
+                    </a>
+                </div>
+                
+            </div>
+        </div>
+
+        <div class="section geometry-section">
+            <h2 class="section-title">📐 الأشكال والهندسة </h2>
+            <div class="games-grid" id="geometry-grid">
+                
+                
+                
+                
+                <div class="game-card" data-name="ظل الشكل">
+                    <span class="game-icon">🌑</span>
+                    <h3>ظل الشكل</h3>
+                    <p>طابق كل شكل مع ظله الصحيح!</p>
+                    <a href="لعبة مطابقة الضل.html" class="play-btn" style="text-decoration: none;">
+                        العب الآن!
+                    </a>
+                </div>
+                
+                
+                
+                
+                <div class="game-card" data-name="لغز المتاهة الهندسية">
+                    <span class="game-icon">🌀</span>
+                    <h3>المتاهة الهندسية</h3>
+                    <p>تحرك عبر المتاهة مروراً بالمربعات فقط!</p>
+                    <a href="لعبة المتاهه.html" class="play-btn" style="text-decoration: none;">
+                        العب الآن!
+                    </a>
+                </div>
+                
+                <div class="game-card" data-name="اختبار المساحة">
+                    <span class="game-icon">📏</span>
+                    <h3>اختبار المساحة</h3>
+                    <p>اختر الشكل الأكبر مساحة من بين الخيارات!</p>
+                    <a href="لعبة حساب المساحه.html" class="play-btn" style="text-decoration: none;">
+                        العب الآن!
+                    </a>
+                </div>
+                
+                
+                
+                
+                <div class="game-card" data-name="مكعب الأسئلة">
+                    <span class="game-icon">🎲</span>
+                    <h3>مكعب الأسئلة</h3>
+                    <p>كل وجه في المكعب فيه سؤال عن شكل هندسي!</p>
+                    <button class="play-btn" onclick="playGame('مكعب الأسئلة')">العب الآن!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // دالة للبحث عن الألعاب (لم تُعدّل)
+        function searchGames(query) {
+            const cards = document.querySelectorAll('.game-card');
+            query = query.toLowerCase();
+
+            cards.forEach(card => {
+                const gameName = card.getAttribute('data-name').toLowerCase();
+                const isVisible = gameName.includes(query);
+                card.style.display = isVisible ? '' : 'none';
+            });
+        }
+        
+        // المتغيرات العالمية للعبة
+        let num1, num2, answer;
+
+        // دالة playGame المُعدّلة
+        function playGame(gameName) {
+            // تشغيل الصوت عند النقر
+            const sound = document.getElementById('clickSound');
+            sound.play();
+
+            const gameContainer = document.getElementById('game-container');
+            
+            // إخفاء الشبكة وإظهار حاوية اللعبة
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.querySelector('.search-container').style.display = 'none';
+            gameContainer.style.display = 'block';
+
+            let gameContent = '';
+            
+            // بناء محتوى اللعبة بناءً على اسم اللعبة
+            switch (gameName) {
+                case 'مطابقة الجمع':
+                    gameContent = `
+                        <h2>لعبة مطابقة الجمع ➕</h2>
+                        <p>اضغط على "مسألة جديدة" لحل مسألة جمع بسيطة.</p>
+                        <div class="game-area" id="math-problem"></div>
+                        <input type="number" id="answerInput" class="game-input" placeholder="أدخل الإجابة هنا">
+                        <div class="game-controls">
+                            <button onclick="checkAnswer()">تحقق</button>
+                            <button onclick="generateProblem()">مسألة جديدة</button>
+                            <button onclick="goBack()">رجوع</button>
+                        </div>
+                        <div class="game-status" id="game-status"></div>
+                    `;
+                    gameContainer.innerHTML = gameContent;
+                    // تهيئة اللعبة
+                    generateProblem();
+                    break;
+                case 'صيد الأرقام':
+                    gameContent = `
+                        <h2>لعبة صيد الأرقام 🎯</h2>
+                        <p>لعبة صيد الأرقام تحتاج لمزيد من الأكواد المعقدة. لا تزال قيد التطوير!</p>
+                        <div class="game-controls">
+                            <button onclick="goBack()">رجوع</button>
+                        </div>
+                    `;
+                    gameContainer.innerHTML = gameContent;
+                    break;
+                default:
+                    // محتوى افتراضي للألعاب التي لم تُبرمج بعد
+                    gameContent = `
+                        <h2>${gameName}</h2>
+                        <p>هذه اللعبة ممتعة جداً، ولكنها لا تزال قيد التطوير! 🚧</p>
+                        <div class="game-controls">
+                            <button onclick="goBack()">رجوع</button>
+                        </div>
+                    `;
+                    gameContainer.innerHTML = gameContent;
+                    break;
+            }
+        }
+        
+        // دالة لإنشاء مسألة جمع جديدة
+        function generateProblem() {
+            const problemElement = document.getElementById('math-problem');
+            const statusElement = document.getElementById('game-status');
+            const inputElement = document.getElementById('answerInput');
+
+            // إنشاء أرقام عشوائية
+            num1 = Math.floor(Math.random() * 10) + 1; // أرقام من 1 إلى 10
+            num2 = Math.floor(Math.random() * 10) + 1;
+            answer = num1 + num2;
+            
+            problemElement.textContent = `${num1} + ${num2} = ?`;
+            statusElement.textContent = '';
+            inputElement.value = '';
+            inputElement.focus();
+        }
+
+        // دالة للتحقق من الإجابة
+        function checkAnswer() {
+            const inputElement = document.getElementById('answerInput');
+            const statusElement = document.getElementById('game-status');
+            const userAnswer = parseInt(inputElement.value);
+
+            if (userAnswer === answer) {
+                statusElement.textContent = 'أحسنت! الإجابة صحيحة! 🎉';
+                statusElement.style.color = '#4ecdc4';
+            } else {
+                statusElement.textContent = `الإجابة خاطئة. حاول مرة أخرى. 🤔`;
+                statusElement.style.color = '#ff6b6b';
+            }
+        }
+
+        // دالة للعودة إلى القائمة الرئيسية
+        function goBack() {
+            const gameContainer = document.getElementById('game-container');
+            
+            // إخفاء حاوية اللعبة وإظهار الشبكة
+            gameContainer.style.display = 'none';
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'block';
+            });
+            document.querySelector('.search-container').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

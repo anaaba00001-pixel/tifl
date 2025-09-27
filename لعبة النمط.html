@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أكمل النمط</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            direction: rtl;
+        }
+
+        .game-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            max-width: 90%;
+            width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 3px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+        
+        .game-container:hover {
+            border-color: #ff6b6b;
+        }
+
+        .shape {
+            width: 5rem;
+            height: 5rem;
+            border-radius: 0.75rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .shape.circle {
+            border-radius: 50%;
+        }
+        
+        .shape.triangle {
+            width: 0;
+            height: 0;
+            border-left: 2.5rem solid transparent;
+            border-right: 2.5rem solid transparent;
+            border-bottom: 5rem solid currentColor; /* Use currentColor to inherit color */
+            background-color: transparent;
+            box-shadow: none;
+            position: relative;
+        }
+        
+        .shape.triangle.bg-red-500 { color: #ef4444; }
+        .shape.triangle.bg-blue-500 { color: #3b82f6; }
+        .shape.triangle.bg-green-500 { color: #22c55e; }
+        .shape.triangle.bg-yellow-500 { color: #eab308; }
+        .shape.triangle.bg-purple-500 { color: #a855f7; }
+        .shape.triangle.bg-pink-500 { color: #ec4899; }
+        .shape.triangle.bg-orange-500 { color: #f97316; }
+
+        .shape.small {
+            transform: scale(0.7);
+        }
+
+        .shape.medium {
+            transform: scale(1.0);
+        }
+
+        .shape.large {
+            transform: scale(1.3);
+        }
+
+        .correct-animation {
+            animation: pulse-success 0.5s ease-in-out;
+        }
+
+        .incorrect-animation {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes pulse-success {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        .play-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            font-weight: bold;
+            padding: 0.75rem 2rem;
+            border-radius: 9999px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: background 0.3s ease;
+        }
+
+        .play-btn:hover {
+            background: linear-gradient(45deg, #ee5a52, #ff6b6b);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="game-container" class="game-container hidden">
+        <h1 class="text-4xl font-bold text-blue-600 mb-6" style="color: white; text-shadow: 3px 3px 5px rgba(0,0,0,0.5);">أكمل النمط</h1>
+        <p id="voiceover" class="text-lg mb-8" style="color: white; text-shadow: 1px 1px 3px rgba(0,0,0,0.6);"></p>
+        
+        <div id="pattern-display" class="flex justify-center items-center gap-6 mb-8">
+            </div>
+
+        <div id="options-container" class="flex justify-center items-center gap-6">
+            </div>
+    </div>
+
+    <div id="start-screen" class="game-container">
+        <h1 class="text-4xl font-bold text-blue-600 mb-4" style="color: white; text-shadow: 3px 3px 5px rgba(0,0,0,0.5);">أكمل النمط</h1>
+        <p class="text-lg mb-6" style="color: white; text-shadow: 1px 1px 3px rgba(0,0,0,0.6);">مرحباً بك في عالم الأشكال الممتع والمُحيّر! هل أنت مستعد لتحدي عقلك وإثبات أنك الأذكى؟</p>
+        <button id="start-btn" class="play-btn">ابدأ اللعب</button>
+        <a href="math_home.html" class="play-btn" style="text-decoration: none; margin-top: 1.5rem;">
+            العودة للقائمة الرئيسية
+        </a>
+    </div>
+
+    <div id="end-screen" class="game-container hidden">
+        <h2 id="end-message" class="text-3xl font-bold text-green-600 mb-6" style="color: white; text-shadow: 3px 3px 5px rgba(0,0,0,0.5);"></h2>
+        <button id="restart-btn" class="play-btn">العب مرة أخرى</button>
+        <a href="math_home.html" class="play-btn" style="text-decoration: none; margin-top: 1.5rem;">
+            العودة للقائمة الرئيسية
+        </a>
+    </div>
+
+    <script>
+        const PATTERNS = [
+            // نمط 1: تناوب الحجم (صغير، كبير، صغير، كبير)
+            {
+                pattern: [{ shape: 'circle', color: 'bg-red-500', size: 'small' }, { shape: 'circle', color: 'bg-red-500', size: 'large' }, { shape: 'circle', color: 'bg-red-500', size: 'small' }, null],
+                options: [{ shape: 'circle', color: 'bg-red-500', size: 'medium' }, { shape: 'circle', color: 'bg-red-500', size: 'large' }, { shape: 'circle', color: 'bg-red-500', size: 'small' }],
+                correctIndex: 1,
+                voiceover: "هذا النمط يتناوب بين الحجم الصغير والكبير. ما هو الشكل الناقص؟"
+            },
+            // نمط 2: تدرج الحجم (صغير، متوسط، كبير)
+            {
+                pattern: [{ shape: 'square', color: 'bg-blue-500', size: 'small' }, { shape: 'square', color: 'bg-blue-500', size: 'medium' }, { shape: 'square', color: 'bg-blue-500', size: 'large' }, null],
+                options: [{ shape: 'square', color: 'bg-blue-500', size: 'medium' }, { shape: 'square', color: 'bg-blue-500', size: 'large' }, { shape: 'square', color: 'bg-blue-500', size: 'small' }],
+                correctIndex: 2,
+                voiceover: "النمط يزداد في الحجم. ما هو الشكل الذي يكمل النمط؟"
+            },
+            // نمط 3: تناوب اللون (أحمر، أزرق، أحمر، أزرق)
+            {
+                pattern: [{ shape: 'circle', color: 'bg-red-500', size: 'medium' }, { shape: 'circle', color: 'bg-blue-500', size: 'medium' }, { shape: 'circle', color: 'bg-red-500', size: 'medium' }, null],
+                options: [{ shape: 'circle', color: 'bg-red-500', size: 'medium' }, { shape: 'circle', color: 'bg-blue-500', size: 'medium' }, { shape: 'circle', color: 'bg-green-500', size: 'medium' }],
+                correctIndex: 1,
+                voiceover: "هذا النمط يتناوب بين لونين. ما هو اللون التالي؟"
+            },
+            // نمط 4: تناوب الشكل (مربع، دائرة، مربع، دائرة)
+            {
+                pattern: [{ shape: 'square', color: 'bg-green-500', size: 'medium' }, { shape: 'circle', color: 'bg-green-500', size: 'medium' }, { shape: 'square', color: 'bg-green-500', size: 'medium' }, null],
+                options: [{ shape: 'square', color: 'bg-green-500', size: 'medium' }, { shape: 'circle', color: 'bg-green-500', size: 'medium' }, { shape: 'triangle', color: 'bg-green-500', size: 'medium' }],
+                correctIndex: 1,
+                voiceover: "النمط يتناوب بين شكلين. ما هو الشكل الناقص؟"
+            },
+            // نمط 5: نمط يجمع بين الشكل واللون
+            {
+                pattern: [{ shape: 'square', color: 'bg-red-500', size: 'medium' }, { shape: 'circle', color: 'bg-blue-500', size: 'medium' }, { shape: 'square', color: 'bg-red-500', size: 'medium' }, null],
+                options: [{ shape: 'square', color: 'bg-red-500', size: 'medium' }, { shape: 'circle', color: 'bg-blue-500', size: 'medium' }, { shape: 'triangle', color: 'bg-yellow-500', size: 'medium' }],
+                correctIndex: 1,
+                voiceover: "انتبه جيداً للشكل واللون. ما هو الذي يكمل النمط؟"
+            },
+            // نمط 6: تدرج حجمي متناقص (كبير، متوسط، صغير)
+            {
+                pattern: [{ shape: 'square', color: 'bg-purple-500', size: 'large' }, { shape: 'square', color: 'bg-purple-500', size: 'medium' }, { shape: 'square', color: 'bg-purple-500', size: 'small' }, null],
+                options: [{ shape: 'square', color: 'bg-purple-500', size: 'small' }, { shape: 'square', color: 'bg-purple-500', size: 'medium' }, { shape: 'square', color: 'bg-purple-500', size: 'large' }],
+                correctIndex: 2,
+                voiceover: "هذا النمط يتناقص في الحجم. ما هو الشكل الذي يليه؟"
+            },
+            // نمط 7: نمط يجمع بين الشكل واللون
+            {
+                pattern: [{ shape: 'triangle', color: 'bg-yellow-500', size: 'medium' }, { shape: 'square', color: 'bg-purple-500', size: 'medium' }, { shape: 'triangle', color: 'bg-yellow-500', size: 'medium' }, null],
+                options: [{ shape: 'square', color: 'bg-purple-500', size: 'medium' }, { shape: 'circle', color: 'bg-yellow-500', size: 'medium' }, { shape: 'triangle', color: 'bg-red-500', size: 'medium' }],
+                correctIndex: 0,
+                voiceover: "النمط يتناوب بين شكلين ولونين. ما هو الشكل الناقص؟"
+            },
+            // نمط 8: تناوب بين شكلين بلونين مختلفين
+            {
+                pattern: [{ shape: 'circle', color: 'bg-red-500', size: 'medium' }, { shape: 'square', color: 'bg-blue-500', size: 'medium' }, { shape: 'circle', color: 'bg-red-500', size: 'medium' }, null],
+                options: [{ shape: 'square', color: 'bg-blue-500', size: 'medium' }, { shape: 'circle', color: 'bg-yellow-500', size: 'medium' }, { shape: 'square', color: 'bg-red-500', size: 'medium' }],
+                correctIndex: 0,
+                voiceover: "ما هو الشكل الذي يكمل هذا النمط؟"
+            },
+            // نمط 9: تدرج لون واحد (أبيض، رمادي، أسود)
+            {
+                pattern: [{ shape: 'square', color: 'bg-gray-200', size: 'medium' }, { shape: 'square', color: 'bg-gray-500', size: 'medium' }, { shape: 'square', color: 'bg-gray-800', size: 'medium' }, null],
+                options: [{ shape: 'square', color: 'bg-gray-800', size: 'medium' }, { shape: 'square', color: 'bg-gray-500', size: 'medium' }, { shape: 'square', color: 'bg-gray-200', size: 'medium' }],
+                correctIndex: 0,
+                voiceover: "انتبه لتدرج اللون. ما هو اللون التالي؟"
+            },
+            // نمط 10: نمط متناوب بين الحجم والشكل
+            {
+                pattern: [{ shape: 'square', color: 'bg-orange-500', size: 'small' }, { shape: 'circle', color: 'bg-orange-500', size: 'large' }, { shape: 'square', color: 'bg-orange-500', size: 'small' }, null],
+                options: [{ shape: 'circle', color: 'bg-orange-500', size: 'large' }, { shape: 'square', color: 'bg-orange-500', size: 'large' }, { shape: 'circle', color: 'bg-orange-500', size: 'small' }],
+                correctIndex: 0,
+                voiceover: "هذا النمط يجمع بين الشكل والحجم. ما هو الشكل الناقص؟"
+            },
+            // نمط 11: نمط بسيط يجمع بين اللونين والشكل
+            {
+                pattern: [{ shape: 'triangle', color: 'bg-pink-500', size: 'medium' }, { shape: 'triangle', color: 'bg-green-500', size: 'medium' }, { shape: 'triangle', color: 'bg-pink-500', size: 'medium' }, null],
+                options: [{ shape: 'triangle', color: 'bg-green-500', size: 'medium' }, { shape: 'square', color: 'bg-pink-500', size: 'medium' }, { shape: 'triangle', color: 'bg-red-500', size: 'medium' }],
+                correctIndex: 0,
+                voiceover: "النمط يتناوب بين لونين مختلفين. ما هو اللون التالي؟"
+            },
+            // نمط 12: نمط يجمع بين الشكل واللون
+            {
+                pattern: [{ shape: 'square', color: 'bg-purple-500', size: 'medium' }, { shape: 'circle', color: 'bg-yellow-500', size: 'medium' }, { shape: 'square', color: 'bg-purple-500', size: 'medium' }, null],
+                options: [{ shape: 'circle', color: 'bg-yellow-500', size: 'medium' }, { shape: 'square', color: 'bg-purple-500', size: 'medium' }, { shape: 'triangle', color: 'bg-red-500', size: 'medium' }],
+                correctIndex: 0,
+                voiceover: "فكر في النمط الذي يتكون من شكلين ولونين. ما هو الشكل الناقص؟"
+            },
+            // نمط 13: تكرار نمط من ثلاثة أشكال
+            {
+                pattern: [{ shape: 'square', color: 'bg-red-500', size: 'medium' }, { shape: 'circle', color: 'bg-blue-500', size: 'medium' }, { shape: 'triangle', color: 'bg-green-500', size: 'medium' }, { shape: 'square', color: 'bg-red-500', size: 'medium' }, null],
+                options: [{ shape: 'circle', color: 'bg-blue-500', size: 'medium' }, { shape: 'triangle', color: 'bg-green-500', size: 'medium' }, { shape: 'square', color: 'bg-red-500', size: 'medium' }],
+                correctIndex: 0,
+                voiceover: "هذا نمط يتكون من ثلاثة أشكال. ما هو الشكل الذي يكمل التسلسل؟"
+            },
+            // نمط 14: تناوب اللون (أصفر، أزرق، أصفر، أزرق)
+            {
+                pattern: [{ shape: 'circle', color: 'bg-yellow-500', size: 'medium' }, { shape: 'circle', color: 'bg-blue-500', size: 'medium' }, { shape: 'circle', color: 'bg-yellow-500', size: 'medium' }, null],
+                options: [{ shape: 'circle', color: 'bg-blue-500', size: 'medium' }, { shape: 'circle', color: 'bg-yellow-500', size: 'medium' }, { shape: 'square', color: 'bg-blue-500', size: 'medium' }],
+                correctIndex: 0,
+                voiceover: "النمط يتغير بين لونين. ما هو اللون التالي؟"
+            },
+            // نمط 15: نمط يجمع بين الشكل والحجم واللون
+            {
+                pattern: [{ shape: 'square', color: 'bg-red-500', size: 'small' }, { shape: 'circle', color: 'bg-blue-500', size: 'medium' }, { shape: 'square', color: 'bg-red-500', size: 'small' }, null],
+                options: [{ shape: 'circle', color: 'bg-blue-500', size: 'medium' }, { shape: 'square', color: 'bg-blue-500', size: 'medium' }, { shape: 'circle', color: 'bg-red-500', size: 'medium' }],
+                correctIndex: 0,
+                voiceover: "هذا النمط يجمع بين الشكل والحجم واللون. ما هو الشكل الناقص؟"
+            },
+            // نمط 16: نمط جديد - تسلسل الأشكال (دائرة، مثلث، مربع، دائرة...)
+            {
+                pattern: [{ shape: 'circle', color: 'bg-green-500', size: 'medium' }, { shape: 'triangle', color: 'bg-green-500', size: 'medium' }, { shape: 'square', color: 'bg-green-500', size: 'medium' }, null],
+                options: [{ shape: 'triangle', color: 'bg-green-500', size: 'medium' }, { shape: 'circle', color: 'bg-green-500', size: 'medium' }, { shape: 'square', color: 'bg-green-500', size: 'medium' }],
+                correctIndex: 1,
+                voiceover: "هذا النمط يتسلسل بين الأشكال الهندسية. ما هو الشكل الذي يكمل النمط؟"
+            },
+            // نمط 17: نمط جديد - تكرار مجموعة ألوان
+            {
+                pattern: [{ shape: 'square', color: 'bg-red-500', size: 'medium' }, { shape: 'square', color: 'bg-blue-500', size: 'medium' }, { shape: 'square', color: 'bg-yellow-500', size: 'medium' }, null],
+                options: [{ shape: 'square', color: 'bg-red-500', size: 'medium' }, { shape: 'square', color: 'bg-blue-500', size: 'medium' }, { shape: 'square', color: 'bg-yellow-500', size: 'medium' }],
+                correctIndex: 0,
+                voiceover: "النمط يتكرر بمجموعة من الألوان. ما هو اللون التالي في التسلسل؟"
+            },
+            // نمط 18: نمط جديد - تناوب بين لونين وحجمين
+            {
+                pattern: [{ shape: 'circle', color: 'bg-pink-500', size: 'small' }, { shape: 'circle', color: 'bg-purple-500', size: 'large' }, { shape: 'circle', color: 'bg-pink-500', size: 'small' }, null],
+                options: [{ shape: 'circle', color: 'bg-pink-500', size: 'small' }, { shape: 'circle', color: 'bg-purple-500', size: 'large' }, { shape: 'circle', color: 'bg-purple-500', size: 'small' }],
+                correctIndex: 1,
+                voiceover: "انتبه جيدًا للون والحجم في هذا النمط. ما هو الشكل الناقص؟"
+            },
+            // نمط 19: نمط جديد - تسلسل الأشكال المتغيرة اللون
+            {
+                pattern: [{ shape: 'square', color: 'bg-red-500', size: 'medium' }, { shape: 'triangle', color: 'bg-blue-500', size: 'medium' }, { shape: 'circle', color: 'bg-green-500', size: 'medium' }, null],
+                options: [{ shape: 'square', color: 'bg-red-500', size: 'medium' }, { shape: 'triangle', color: 'bg-blue-500', size: 'medium' }, { shape: 'circle', color: 'bg-green-500', size: 'medium' }],
+                correctIndex: 0,
+                voiceover: "كل شكل في هذا النمط له لون مختلف. ما هو الشكل التالي في التسلسل؟"
+            },
+            // نمط 20: نمط جديد - تناوب بين الحجم والشكل
+            {
+                pattern: [{ shape: 'square', color: 'bg-blue-500', size: 'large' }, { shape: 'circle', color: 'bg-red-500', size: 'large' }, { shape: 'square', color: 'bg-blue-500', size: 'large' }, null],
+                options: [{ shape: 'circle', color: 'bg-red-500', size: 'large' }, { shape: 'square', color: 'bg-blue-500', size: 'large' }, { shape: 'circle', color: 'bg-blue-500', size: 'large' }],
+                correctIndex: 0,
+                voiceover: "هذا النمط يتناوب بين شكلين مع الحفاظ على الحجم. ما هو الشكل الناقص؟"
+            },
+        ];
+
+        let currentLevel = 0;
+        let shuffledPatterns = [];
+
+        const startScreen = document.getElementById('start-screen');
+        const gameContainer = document.getElementById('game-container');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const voiceoverEl = document.getElementById('voiceover');
+        const patternDisplay = document.getElementById('pattern-display');
+        const optionsContainer = document.getElementById('options-container');
+
+        function speak(text) {
+            voiceoverEl.textContent = text;
+        }
+
+        function createShapeElement(shapeData) {
+            const el = document.createElement('div');
+            el.className = `shape ${shapeData.shape} ${shapeData.color} ${shapeData.size} ${shapeData.text ? 'text-4xl' : ''}`;
+            if (shapeData.shape === 'circle') {
+                el.classList.add('rounded-full');
+            }
+            if (shapeData.text) {
+                el.textContent = shapeData.text;
+            }
+            return el;
+        }
+
+        function renderLevel() {
+            if (currentLevel >= shuffledPatterns.length) {
+                endGame();
+                return;
+            }
+
+            const levelData = shuffledPatterns[currentLevel];
+            patternDisplay.innerHTML = '';
+            optionsContainer.innerHTML = '';
+            speak(levelData.voiceover);
+
+            // Render pattern sequence
+            levelData.pattern.forEach(item => {
+                if (item) {
+                    patternDisplay.appendChild(createShapeElement(item));
+                } else {
+                    const blank = document.createElement('div');
+                    blank.className = `shape bg-gray-400 border-4 border-dashed border-gray-600 rounded-lg`;
+                    blank.id = 'blank-space'; // Add an ID to the blank space for easy reference
+                    patternDisplay.appendChild(blank);
+                }
+            });
+
+            // Render options
+            levelData.options.forEach((optionData, index) => {
+                const optionEl = createShapeElement(optionData);
+                optionEl.classList.add('cursor-pointer', 'hover:scale-110');
+                optionEl.addEventListener('click', () => handleChoice(index, levelData.correctIndex, optionEl));
+                optionsContainer.appendChild(optionEl);
+            });
+        }
+
+        function handleChoice(chosenIndex, correctIndex

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسائل سريعة</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+            direction: rtl;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+        }
+
+        .intro-content {
+            display: block;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .intro-content h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .intro-content p {
+            font-size: 1.5rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .game-content {
+            display: none;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        #game-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.5rem;
+        }
+
+        #score, #timer {
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+
+        .math-problem {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            min-height: 80px;
+            animation: fadeIn 1s;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .answer-item {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+        }
+        
+        .answer-item:hover {
+            transform: translateY(-5px);
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        #end-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.6);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+            color: white;
+            display: none;
+            text-align: center;
+        }
+
+        #end-screen h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .win-message {
+            color: #4CAF50;
+        }
+        
+        .lose-message {
+            color: #f44336;
+        }
+
+        #end-screen p {
+            font-size: 1.5rem;
+        }
+        
+        .btn {
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .start-btn {
+            background: #4CAF50;
+        }
+        .start-btn:hover {
+            background: #45a049;
+        }
+        .replay-btn {
+            background: #00BCD4;
+        }
+        .replay-btn:hover {
+            background: #00ACC1;
+        }
+        .exit-btn {
+            background: #f44336;
+        }
+        .exit-btn:hover {
+            background: #d32f2f;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div id="intro-content" class="intro-content">
+            <h1>مسائل سريعة</h1>
+            <p>
+                أجب على المسائل الحسابية بأسرع ما يمكنك!
+                <br>
+                كلما زادت سرعتك، زادت نقاطك!
+            </p>
+            <button class="btn start-btn" onclick="startGame()">ابدأ اللعبة</button>
+        </div>
+
+        <div id="game-content" class="game-content">
+            <div id="game-info">
+                <div>النقاط: <span id="score">0</span></div>
+                <div>الوقت المتبقي: <span id="timer">10</span></div>
+            </div>
+            
+            <div id="math-problem" class="math-problem"></div>
+            
+            <div id="answers-grid" class="answers-grid"></div>
+        </div>
+    </div>
+
+    <div id="end-screen">
+        <h2 id="end-message"></h2>
+        <p id="final-score"></p>
+        <button class="btn replay-btn" onclick="resetGame()">العب مرة أخرى</button>
+        <a href="math_home.html" class="btn exit-btn">خروج</a>
+    </div>
+
+    <script>
+        const introContent = document.getElementById('intro-content');
+        const gameContent = document.getElementById('game-content');
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const mathProblem = document.getElementById('math-problem');
+        const answersGrid = document.getElementById('answers-grid');
+        const endScreen = document.getElementById('end-screen');
+        const endMessage = document.getElementById('end-message');
+        const finalScore = document.getElementById('final-score');
+
+        let score = 0;
+        let timeLeft = 10;
+        let timerInterval;
+        let correctAnswer;
+
+        function startGame() {
+            introContent.style.display = 'none';
+            gameContent.style.display = 'block';
+            score = 0;
+            scoreDisplay.textContent = score;
+            startNewRound();
+        }
+
+        function startNewRound() {
+            clearInterval(timerInterval);
+            timeLeft = 10;
+            timerDisplay.textContent = timeLeft;
+            generateProblem();
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function generateProblem() {
+            answersGrid.innerHTML = '';
+            
+            const num1 = Math.floor(Math.random() * 10) + 1;
+            const num2 = Math.floor(Math.random() * 10) + 1;
+            const operator = ['+', '-', '×'][Math.floor(Math.random() * 3)];
+
+            let problemText = `${num1} ${operator} ${num2}`;
+            mathProblem.textContent = problemText;
+
+            switch (operator) {
+                case '+':
+                    correctAnswer = num1 + num2;
+                    break;
+                case '-':
+                    correctAnswer = num1 - num2;
+                    break;
+                case '×':
+                    correctAnswer = num1 * num2;
+                    break;
+            }
+
+            const answers = new Set();
+            answers.add(correctAnswer);
+            while (answers.size < 4) {
+                let randomAnswer = correctAnswer + Math.floor(Math.random() * 10) - 5;
+                if (randomAnswer !== correctAnswer) {
+                    answers.add(randomAnswer);
+                }
+            }
+
+            const shuffledAnswers = [...answers].sort(() => Math.random() - 0.5);
+
+            shuffledAnswers.forEach(answer => {
+                const answerItem = document.createElement('div');
+                answerItem.classList.add('answer-item');
+                answerItem.textContent = answer;
+                answerItem.addEventListener('click', handleAnswerClick);
+                answersGrid.appendChild(answerItem);
+            });
+        }
+
+        function handleAnswerClick(event) {
+            const selectedAnswer = parseInt(event.target.textContent);
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                scoreDisplay.textContent = score;
+                startNewRound();
+            } else {
+                endGame(false);
+            }
+        }
+
+        function endGame(isWinner) {
+            clearInterval(timerInterval);
+            gameContent.style.display = 'none';
+            endScreen.style.display = 'block';
+            
+            if (isWinner) {
+                endMessage.textContent = 'تهانينا! لقد فزت!';
+                endMessage.classList.add('win-message');
+            } else {
+                endMessage.textContent = 'انتهت اللعبة!';
+                endMessage.classList.add('lose-message');
+            }
+            finalScore.textContent = `نقاطك النهائية: ${score}`;
+        }
+        
+        function resetGame() {
+            endScreen.style.display = 'none';
+            introContent.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

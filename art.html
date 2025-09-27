@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الرسومات والأعمال اليدوية للأطفال</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* إعادة تعيين أساسي وخطوط */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc8 50%, #c8e6c9 100%);
+            min-height: 100vh;
+            direction: rtl;
+            overflow-x: hidden;
+            padding-bottom: 180px;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .floating-shape {
+            position: absolute;
+            opacity: 0.6;
+            animation: floatAround 8s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .shape-star { font-size: 2.5rem; color: #ffeb3b; filter: drop-shadow(0 0 5px rgba(255,235,59,0.5)); }
+        .shape-heart { font-size: 2.2rem; color: #f06292; filter: drop-shadow(0 0 5px rgba(240,98,146,0.5)); }
+        .shape-circle { font-size: 1.8rem; color: #4fc3f7; filter: drop-shadow(0 0 5px rgba(79,195,247,0.5)); }
+        .shape-triangle { font-size: 2.3rem; color: #ff8a65; filter: drop-shadow(0 0 5px rgba(255,138,101,0.5)); }
+        @keyframes floatAround {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(20px, -30px) rotate(45deg) scale(1.1); }
+            50% { transform: translate(-15px, -60px) rotate(90deg) scale(0.9); }
+            75% { transform: translate(-25px, -30px) rotate(135deg) scale(1.05); }
+            100% { transform: translate(0, 0) rotate(180deg) scale(1); }
+        }
+        .header {
+            background: linear-gradient(90deg, #4caf50 0%, #8bc34a 100%);
+            color: white;
+            padding: 60px 0;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            border-bottom-left-radius: 50px;
+            border-bottom-right-radius: 50px;
+        }
+        .main-title {
+            font-size: 3.8rem;
+            font-weight: 800;
+            margin-bottom: 25px;
+            animation: bounce 2s infinite;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+        }
+        .intro-text {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.8;
+            opacity: 0.95;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+        .main-content { padding: 80px 0; flex: 1; }
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #2e7d32;
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+            padding-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 5px;
+            background-color: #ffd700;
+            border-radius: 5px;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+        }
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(76, 175, 80, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px;
+            border: 2px solid #a5d6a7;
+        }
+        .gallery-item::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: rotate(45deg);
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+        .gallery-item:hover::before {
+            opacity: 1;
+            animation: shimmer 0.6s ease-out;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 250px; /* Increased image height */
+            object-fit: contain;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+            background-color: #f9f9f9;
+        }
+        .gallery-item:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 25px 50px rgba(76, 175, 80, 0.35);
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        .item-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .item-description {
+            font-size: 1rem;
+            color: #666;
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .download-btn {
+            display: inline-block;
+            padding: 12px 28px;
+            background-color: #ffc107;
+            color: #333;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+        }
+        .download-btn:hover {
+            background-color: #ffeb3b;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 193, 7, 0.6);
+        }
+        hr {
+            margin: 80px 0;
+            border: none;
+            border-top: 3px dashed #a5d6a7;
+            width: 70%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .footer {
+            background: #2e7d32;
+            color: white;
+            position: relative;
+            width: 100%;
+            box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.15);
+            padding: 40px 0 20px;
+            border-top-left-radius: 50px;
+            border-top-right-radius: 50px;
+        }
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+        .footer-section h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #e8f5e9;
+            font-weight: 700;
+        }
+        .footer-section p, .footer-section a {
+            color: rgba(255,255,255,0.9);
+            line-height: 1.8;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+        .footer-section a:hover {
+            color: #ffeb3b;
+        }
+        .footer-bottom {
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 15px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.8rem; }
+            .intro-text { font-size: 1.1rem; }
+            .section-title { font-size: 2.2rem; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .gallery-item { padding: 20px; }
+            .footer-content { grid-template-columns: 1fr; gap: 30px; }
+        }
+        @media (max-width: 480px) {
+            .main-title { font-size: 2.2rem; }
+            .section-title { font-size: 1.8rem; }
+            .item-title { font-size: 1.3rem; }
+            .download-btn { padding: 10px 20px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-shape shape-star" style="top:10%; left:5%; animation-delay: 0s;">★</div>
+    <div class="floating-shape shape-heart" style="top:30%; right:10%; animation-delay: 1s;">❤</div>
+    <div class="floating-shape shape-circle" style="top:50%; left:8%; animation-delay: 2s;">●</div>
+    <div class="floating-shape shape-triangle" style="top:70%; right:5%; animation-delay: 3s;">▲</div>
+    <div class="floating-shape shape-star" style="top:20%; left:20%; animation-delay: 4s;">★</div>
+    <div class="floating-shape shape-heart" style="top:60%; left:25%; animation-delay: 5s;">❤</div>
+    <div class="floating-shape shape-circle" style="top:80%; right:20%; animation-delay: 6s;">●</div>
+    <div class="floating-shape shape-triangle" style="top:40%; right:25%; animation-delay: 7s;">▲</div>
+
+    <header class="header">
+        <h1 class="main-title">موقع طفل: إبداع ومتعة!</h1>
+        <p class="intro-text">مرحباً بكم في عالم الإبداع والتعلم! اكتشفوا أجمل الرسومات الملونة والأعمال اليدوية المبتكرة التي ستنمي مهارات أطفالكم.</p>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            
+            <h2 class="section-title">رسومات التلوين الممتعة</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img src="1.jpeg" alt="قطار">
+                    <h3 class="item-title">القطار البخاري</h3>
+                    <p class="item-description">لون القطار الجميل وانطلق في رحلة ممتعة عبر الجبال والوديان!</p>
+                    <a href="1.jpeg" class="download-btn" download>تحميل</a>
+                </div>
+                <div class="gallery-item">
+                    <img src="2.jpeg" alt="سيارة">
+                    <h3 class="item-title">السيارة السريعة</h3>
+                    <p class="item-description">اختر ألوانك المفضلة وأعطِ الحياة لهذه السيارة الرائعة.</p>
+                    <a href="2.jpeg" class="download-btn" download>تحميل</a>
+                </div>
+                <div class="gallery-item">
+                    <img src="3.jpeg" alt="مركب">
+                    <h3 class="item-title">مركب المغامرات</h3>
+                    <p class="item-description">هل أنت مستعد لرحلة بحرية؟ لون المركب وأبحر في المحيطات!</p>
+                    <a href="3.jpeg" class="download-btn" download>تحميل</a>
+                </div>
+                <div class="gallery-item">
+                    <img src="4.jpeg" alt="منزل">
+                    <h3 class="item-title">المنزل السعيد</h3>
+                    <p class="item-description">اجعل هذا المنزل يبدو دافئًا ومرحبًا بألوانك الزاهية.</p>
+                    <a href="4.jpeg" class="download-btn" download>تحميل</a>
+                </div>
+                <div class="gallery-item">
+                    <img src="5.jpeg" alt="تفاحة">
+                    <h3 class="item-title">التفاحة اللذيذة</h3>
+                    <p class="item-description">اللون الأحمر والأخضر يليقان بهذه التفاحة الصحية!</p>
+                    <a href="5.jpeg" class="download-btn" download>تحميل</a>
+                </div>
+                <div class="gallery-item">
+                    <img src="6.jpeg" alt="أناناس">
+                    <h3 class="item-title">الأناناس الاستوائي</h3>
+                    <p class="item-description">فاكهة صيفية منعشة، تحتاج لمساتك الفنية لتبدو أجمل.</p>
+                    <a href="6.jpeg" class="download-btn" download>تحميل</a>
+                </div>
+                <div class="gallery-item">
+                    <img src="7.jpeg" alt="بطيخ">
+                    <h3 class="item-title">شريحة البطيخ</h3>
+                    <p class="item-description">لون هذه الشريحة المنعشة واستمتع بألوان الصيف.</p>
+                    <a href="7.jpeg" class="download-btn" download>تحميل</a>
+                </div>
+                <div class="gallery-item">
+                    <img src="8.jpeg" alt="كعكة">
+                    <h3 class="item-title">كعكة عيد الميلاد</h3>
+                    <p class="item-description">احتفل بألوانك! اجعل هذه الكعكة تبدو احتفالية ومبهجة.</p>
+                    <a href="8.jpeg" class="download-btn" download>تحميل</a>
+                </div>
+                <div class="gallery-item">
+                    <img src="9.jpeg" alt="بوظة">
+                    <h3 class="item-title">بوظة الصيف</h3>
+                    <p class="item-description">ما هو طعمك المفضل؟ لون هذه البوظة لتصبح أشهى!</p>
+                    <a href="9.jpeg" class="download-btn" download>تحميل</a>
+                </div>
+                <div class="gallery-item">
+                    <img src="10.jpeg" alt="زهرة">
+                    <h3 class="item-title">الزهرة الجميلة</h3>
+                    <p class="item-description">لون هذه الزهرة الرقيقة واجعلها تبدو نابضة بالحياة.</p>
+                    <a href="10.jpeg" class="download-btn" download>تحميل</a>
+                </div>
+            </div>
+
+            <hr>
+            
+            <h2 class="section-title">أفكار يدوية إبداعية</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img src="88.jpg" alt="مجهر من علبة حليب">
+                    <h3 class="item-title">مجهر العلوم المرح</h3>
+                    <p class="item-description">اصنع مجهرك الخاص من علبة حليب معاد تدويرها واستكشف عالم الصغار!</p>
+                    <!-- <a href="88.jpg" class="download-btn" download>تحميل</a> -->
+                </div>
+                <div class="gallery-item">
+                    <img src="99.jpg" alt="فوانيس ورقية">
+                    <h3 class="item-title">فوانيس نار التخييم</h3>
+                    <p class="item-description">اصنع هذه الفوانيس الدافئة من الورق واستمتع بأجواء التخييم في منزلك.</p>
+                    <!-- <a href="99.jpg" class="download-btn" download>تحميل</a> -->
+                </div>
+                <div class="gallery-item">
+                    <img src="100.jpg" alt="كاميرات ورقية">
+                    <h3 class="item-title">كاميرات التصوير اللعب</h3>
+                    <p class="item-description">كاميرات ملونة وجميلة من الكرتون، جاهزة لالتقاط أجمل اللحظات الخيالية!</p>
+                    <!-- <a href="100.jpg" class="download-btn" download>تحميل</a> -->
+                </div>
+                <div class="gallery-item">
+                    <img src="44.jpg" alt="منظار من مناديل">
+                    <h3 class="item-title">منظار الاستكشاف</h3>
+                    <p class="item-description">استكشف العالم من حولك مع هذا المنظار الرائع المصنوع من لفائف المناديل.</p>
+                    <!-- <a href="44.jpg" class="download-btn" download>تحميل</a> -->
+                </div>
+                <div class="gallery-item">
+                    <img src="55.jpg" alt="حامل رسم من كرتون">
+                    <h3 class="item-title">حامل الرسم الصغير</h3>
+                    <p class="item-description">لوحة فنية وحامل رسم شخصي من الكرتون، لإطلاق العنان لإبداعك.</p>
+                    <!-- <a href="55.jpg" class="download-btn" download>تحميل</a> -->
+                </div>
+                <div class="gallery-item">
+                    <img src="66.jpg" alt="حرف M بالكرتون">
+                    <h3 class="item-title">حرف الـ M اللامع</h3>
+                    <p class="item-description">زين حروف اسمك بالكرتون والكرات الملونة اللامعة. اختر حرفك المفضل!</p>
+                    <!-- <a href="66.jpg" class="download-btn" download>تحميل</a> -->
+                </div>
+                <div class="gallery-item">
+                    <img src="77.jpg" alt="مرسم من كرتون">
+                    <h3 class="item-title">مرسم الفنان الصغير</h3>
+                    <p class="item-description">مرسم متكامل من الكرتون، مع ألوان من أغطية الزجاجات، للفنانين الصغار.</p>
+                    <!-- <a href="77.jpg" class="download-btn" download>تحميل</a> -->
+                </div>
+                <div class="gallery-item">
+                    <img src="33.jpeg" alt="قاعدة بيتزا">
+                    <h3 class="item-title">قاعدة بيتزا المرحة</h3>
+                    <p class="item-description">ابدأ بتزيين هذه البيتزا الورقية بمكوناتك المفضلة!</p>
+                    <!-- <a href="33.jpeg" class="download-btn" download>تحميل</a> -->
+                </div>
+                <div class="gallery-item">
+                    <img src="22.jpeg" alt="مكونات بيتزا">
+                    <h3 class="item-title">مكونات البيتزا المقطوعة</h3>
+                    <p class="item-description">اطبع وقص هذه المكونات لإعداد بيتزا ورقية شهية وفريدة.</p>
+                    <!-- <a href="22.jpeg" class="download-btn" download>تحميل</a> -->
+                </div>
+                <div class="gallery-item">
+                    <img src="11.jpeg" alt="بيتزا ورقية جاهزة">
+                    <h3 class="item-title">بيتزا ورقية شهية</h3>
+                    <p class="item-description">هذه هي النتيجة النهائية للبيتزا الورقية. كم تبدو لذيذة!</p>
+                    <!-- <a href="11.jpeg" class="download-btn" download>تحميل</a> -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>عن موقع طفل</h3>
+                    <p>موقع تعليمي غير ربحي يهدف إلى توفير بيئة آمنة وتفاعلية للأطفال، بالتعاون مع مركز التنمية الاجتماعية.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>روابط مفيدة</h3>
+                    <a href="#" onclick="showPage('games'); return false;">الألعاب التعليمية</a>
+                    <a href="#" onclick="showPage('stories'); return false;">القصص التفاعلية</a>
+                    <a href="#" onclick="showPage('activities'); return false;">الأنشطة الإبداعية</a>
+                    <a href="#" onclick="showPage('parents'); return false;">ركن الأهل</a>
+                </div>
+                <div class="footer-section">
+                    <h3>تواصل معنا</h3>
+                    <p>البريد الإلكتروني: info@tifl.org</p>
+                    <p>الهاتف: +966 XX XXX XXXX</p>
+                    <p>مركز التنمية الاجتماعية</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 موقع طفل. جميع الحقوق محفوظة. مشروع غير ربحي.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function showPage(pageName) {
+            alert("تم اختيار صفحة: " + pageName + ". هذه الميزة قيد التطوير!");
+        }
+    </script>
+
+</body>
+</html>

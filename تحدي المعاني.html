@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي المعاني</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        
+        /* CSS Variables based on the provided color palette */
+        :root {
+            --primary-color: #667EEA;
+            --secondary-color: #E0F7FA;
+            --text-color: #333;
+            --sub-text-color: #555;
+            --card-bg: #FFFFFF;
+            --shadow-light: rgba(0,0,0,0.08);
+            --shadow-hover: rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #B3E0F2 100%);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px var(--shadow-light);
+        }
+
+        .title-box {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            padding: 0.5rem 1rem;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.4);
+            margin-bottom: 2rem;
+        }
+
+        .title-box h1 {
+            color: var(--primary-color);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: var(--sub-text-color);
+        }
+
+        .game-info div {
+            flex-grow: 1;
+            text-align: center;
+            background: #f0f0f0;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+        }
+        
+        .word-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: var(--secondary-color);
+            border-radius: 1rem;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .option-button {
+            padding: 1rem;
+            background: var(--card-bg);
+            border: 2px solid #ddd;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px var(--shadow-light);
+        }
+
+        .option-button:hover {
+            transform: translateY(-3px);
+            background: var(--primary-color);
+            color: var(--card-bg);
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 6px var(--shadow-hover);
+        }
+
+        .option-button.correct {
+            background-color: #22c55e;
+            color: white;
+            border-color: #15803d;
+            box-shadow: 0 4px 6px rgba(34, 197, 94, 0.4);
+        }
+
+        .option-button.incorrect {
+            background-color: #ef4444;
+            color: white;
+            border-color: #b91c1c;
+            box-shadow: 0 4px 6px rgba(239, 68, 68, 0.4);
+        }
+
+        .button {
+            padding: 0.75rem 2rem;
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            font-weight: bold;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background 0.3s ease, color 0.3s ease;
+            user-select: none;
+            width: 100%;
+        }
+
+        .button:hover {
+            background: var(--primary-color);
+            color: var(--card-bg);
+            box-shadow: 0 4px 6px rgba(102, 126, 234, 0.4);
+        }
+        
+        .difficulty-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border: 2px solid var(--primary-color);
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message-box button {
+            background: var(--primary-color);
+            color: var(--card-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .message-box button:hover {
+            background: #5067d0;
+        }
+
+        /* Responsive styles for smaller screens */
+        @media (max-width: 640px) {
+            .container {
+                padding: 1rem;
+            }
+            .word-display {
+                font-size: 2rem;
+            }
+            .option-button {
+                font-size: 0.9rem;
+            }
+            .game-info {
+                flex-direction: column;
+            }
+            .game-info div {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body dir="rtl">
+    <div class="container">
+        <div class="title-box">
+            <h1 class="text-3xl font-bold">تحدي المعاني</h1>
+        </div>
+
+        <div class="game-info hidden">
+            <div>النقاط: <span id="score">0</span></div>
+            <div>الوقت المتبقي: <span id="time-remaining">60</span> ثانية</div>
+        </div>
+
+        <div id="word-display" class="word-display hidden"></div>
+
+        <div id="options-container" class="options-container hidden">
+            <!-- Meaning options will be added here dynamically -->
+        </div>
+
+        <div id="difficulty-selection" class="difficulty-buttons">
+            <button id="easy-button" class="button">المستوى السهل</button>
+            <button id="medium-button" class="button">المستوى المتوسط</button>
+            <button id="hard-button" class="button">المستوى الأصعب</button>
+        </div>
+    </div>
+
+    <div id="message-box" class="message-box">
+        <h2 class="text-2xl font-bold" id="message-title"></h2>
+        <p id="message-text"></p>
+        <button id="close-message-button">موافق</button>
+    </div>
+
+    <script>
+        const wordDisplay = document.getElementById('word-display');
+        const optionsContainer = document.getElementById('options-container');
+        const scoreSpan = document.getElementById('score');
+        const timeRemainingSpan = document.getElementById('time-remaining');
+        const easyButton = document.getElementById('easy-button');
+        const mediumButton = document.getElementById('medium-button');
+        const hardButton = document.getElementById('hard-button');
+        const difficultySelection = document.getElementById('difficulty-selection');
+        const gameInfo = document.querySelector('.game-info');
+        const messageBox = document.getElementById('message-box');
+        const messageTitle = document.getElementById('message-title');
+        const messageText = document.getElementById('message-text');
+        const closeMessageButton = document.getElementById('close-message-button');
+
+        let score = 0;
+        let time = 60;
+        let timerInterval;
+        let gameRunning = false;
+        let currentWordData;
+        let gameWords;
+
+        // An array of words and their meanings, categorized by difficulty
+        const wordsByDifficulty = {
+            easy: [
+                { word: 'قمر', meaning: 'الجرم المنير في الليل' },
+                { word: 'كتاب', meaning: 'ما يُكتب فيه الكلام' },
+                { word: 'شمس', meaning: 'الجرم المنير في النهار' },
+                { word: 'باب', meaning: 'ما يُدخل ويُخرج منه' },
+                { word: 'ماء', meaning: 'سائل نشربه للحياة' },
+                { word: 'كرسي', meaning: 'ما يُجلس عليه' },
+                { word: 'وردة', meaning: 'زهرة جميلة' }
+            ],
+            medium: [
+                { word: 'صديق', meaning: 'الرفيق المقرّب' },
+                { word: 'علم', meaning: 'المعرفة والفهم' },
+                { word: 'حرية', meaning: 'القدرة على الاختيار' },
+                { word: 'كرم', meaning: 'السخاء في العطاء' },
+                { word: 'أمانة', meaning: 'حفظ الحقوق والعهود' },
+                { word: 'نجمة', meaning: 'جرم صغير يضيء في السماء' },
+                { word: 'بحر', meaning: 'ماء واسع عميق' }
+            ],
+            hard: [
+                { word: 'تفاؤل', meaning: 'توقّع الخير في المستقبل' },
+                { word: 'اجتهاد', meaning: 'بذل جهد متواصل' },
+                { word: 'صبر', meaning: 'تحمّل الشدائد دون شكوى' },
+                { word: 'تسامح', meaning: 'العفو عن الخطأ' },
+                { word: 'تعاون', meaning: 'العمل معًا لتحقيق هدف' },
+                { word: 'طموح', meaning: 'السعي لتحقيق المعالي' },
+                { word: 'شجاعة', meaning: 'قوة القلب في مواجهة الخوف' }
+            ]
+        };
+
+        // Create a flat array of all words for generating incorrect options
+        const allWords = Object.values(wordsByDifficulty).flat();
+
+        const shuffleArray = (array) => {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        };
+
+        const displayNewQuestion = () => {
+            if (gameWords.length === 0) {
+                endGame();
+                return;
+            }
+
+            // Get a random word and its meaning
+            const questionIndex = Math.floor(Math.random() * gameWords.length);
+            currentWordData = gameWords[questionIndex];
+            gameWords.splice(questionIndex, 1);
+
+            wordDisplay.textContent = currentWordData.word;
+
+            // Prepare options (correct + incorrect)
+            let options = [currentWordData.meaning];
+            let incorrectOptions = allWords.filter(w => w.word !== currentWordData.word).map(w => w.meaning);
+            shuffleArray(incorrectOptions);
+            options = [...options, ...incorrectOptions.slice(0, 2)];
+            shuffleArray(options);
+
+            // Display options
+            optionsContainer.innerHTML = '';
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.classList.add('option-button');
+                button.textContent = option;
+                button.addEventListener('click', () => checkAnswer(button, option));
+                optionsContainer.appendChild(button);
+            });
+        };
+
+        const checkAnswer = (button, selectedMeaning) => {
+            if (!gameRunning) return;
+
+            if (selectedMeaning === currentWordData.meaning) {
+                score++;
+                scoreSpan.textContent = score;
+                button.classList.add('correct');
+                setTimeout(displayNewQuestion, 500); // Wait a moment before next question
+            } else {
+                button.classList.add('incorrect');
+                setTimeout(() => {
+                    button.classList.remove('incorrect');
+                }, 500);
+            }
+        };
+
+        const updateTimer = () => {
+            time--;
+            timeRemainingSpan.textContent = time;
+            if (time <= 0) {
+                endGame();
+            }
+        };
+
+        const startGame = (difficulty) => {
+            if (gameRunning) return;
+            gameRunning = true;
+            score = 0;
+            time = 60;
+            gameWords = [...wordsByDifficulty[difficulty]];
+            
+            scoreSpan.textContent = score;
+            timeRemainingSpan.textContent = time;
+            
+            difficultySelection.classList.add('hidden');
+            gameInfo.classList.remove('hidden');
+            wordDisplay.classList.remove('hidden');
+            optionsContainer.classList.remove('hidden');
+
+            displayNewQuestion();
+            timerInterval = setInterval(updateTimer, 1000);
+        };
+
+        const endGame = () => {
+            gameRunning = false;
+            clearInterval(timerInterval);
+            
+            wordDisplay.classList.add('hidden');
+            optionsContainer.classList.add('hidden');
+            gameInfo.classList.add('hidden');
+            difficultySelection.classList.remove('hidden');
+            
+            showMessage('انتهى التحدي!', `لقد أجبت على ${score} سؤالاً بشكل صحيح.`);
+        };
+        
+        // Show a custom message box
+        const showMessage = (title, text) => {
+            messageTitle.textContent = title;
+            messageText.textContent = text;
+            messageBox.style.display = 'flex';
+        };
+
+        // Event listeners
+        easyButton.addEventListener('click', () => startGame('easy'));
+        mediumButton.addEventListener('click', () => startGame('medium'));
+        hardButton.addEventListener('click', () => startGame('hard'));
+        closeMessageButton.addEventListener('click', () => {
+            messageBox.style.display = 'none';
+        });
+
+        // Initial message on page load
+        window.onload = () => {
+            showMessage('مرحباً بك في تحدي المعاني!', 'طابق الكلمة مع معناها الصحيح قبل أن ينفد الوقت. اختر مستوى الصعوبة للبدء.');
+        };
+    </script>
+</body>
+</html>

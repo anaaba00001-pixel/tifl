@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة بنك الطرح</title>
+    <style>
+        /* أنماط الجسم والخلفية المتدرجة */
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; /* النص الافتراضي */
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* حاوية الشاشات */
+        .screen {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 800px;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .hidden {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        /* شاشة البداية */
+        #start-screen {
+            background-image: url('https://placehold.co/ff9ff3/5f27cd');
+            background-size: cover;
+            background-position: center;
+            border: none;
+        }
+
+        #start-screen h1 {
+            font-size: 3.5em;
+            color: white;
+            text-shadow: 3px 3px 5px rgba(0,0,0,0.5);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        /* أنماط الأزرار */
+        .play-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+            text-decoration: none; /* لمنع الخط تحت الرابط */
+            display: inline-block; /* ليتصرف كالزر */
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            background: linear-gradient(45deg, #ee5a52, #ff6b6b);
+        }
+
+        /* شاشة اللعبة */
+        #game-screen {
+            justify-content: flex-start;
+        }
+
+        #game-screen h2 {
+            font-size: 2.5em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        
+        #character-box {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        #character-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* بطاقات الألعاب */
+        #toys-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .toy-card {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            border-radius: 15px;
+            padding: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            position: relative;
+            border: 3px solid transparent;
+        }
+
+        .toy-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            border-color: #ff6b6b; /* وردي */
+        }
+
+        .toy-emoji {
+            font-size: 60px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toy-price {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            margin-top: 5px;
+        }
+
+        #math-problem {
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin: 20px 0;
+        }
+
+        #answer-input {
+            width: 200px;
+            padding: 10px;
+            font-size: 1.5em;
+            text-align: center;
+            border: 2px solid #fff;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.4);
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        /* لوحة المفاتيح الافتراضية */
+        #virtual-keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 300px;
+            margin-top: 20px;
+        }
+        
+        .keypad-button {
+            background: #4ecdc4; /* تركواز */
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.5em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .keypad-button:hover {
+            background: #39a69d; /* تركواز داكن */
+        }
+        
+        .keypad-button.action {
+            background: #f7b731; /* أصفر ذهبي */
+        }
+        
+        .keypad-button.action:hover {
+            background: #d49a2a;
+        }
+
+        #feedback-message {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 30px;
+            color: #ff6b6b;
+        }
+
+        #cart {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            border-top: 2px dashed #fff;
+            padding-top: 20px;
+        }
+
+        .cart-item {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.5s forwards;
+            font-size: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* شاشة النهاية */
+        #end-screen h1 {
+            color: white;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+        }
+        
+        .exit-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+            margin-left: 15px; /* لإضافة مسافة بين الزرين */
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .exit-btn:hover {
+            transform: scale(1.1);
+            background: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <div id="start-screen" class="screen">
+        <h1 class="fade-in">بنك الطرح</h1>
+        <button id="start-button" class="play-btn">هيا نبدأ التسوق!</button>
+    </div>
+
+    <div id="game-screen" class="screen hidden">
+        <div id="character-box">
+            <img id="character-img" src="https://placehold.co/100x100/A8D1A8/000000?text=🐒" alt="شخصية الدليل">
+            <span id="character-text" style="color: white;">مرحباً بك في بنك الطرح! اختر لعبة لشرائها.</span>
+        </div>
+        <div id="toys-container"></div>
+        <div id="problem-area" class="hidden">
+            <div id="math-problem"></div>
+            <input type="text" id="answer-input" placeholder="أدخل الإجابة هنا" readonly>
+            <div id="virtual-keypad"></div>
+        </div>
+        <div id="cart"></div>
+        <div id="feedback-message"></div>
+    </div>
+
+    <div id="end-screen" class="screen hidden">
+        <h1>أنت الآن متسوق محترف! 🎉</h1>
+        <p>لقد تعلمت الطرح بنجاح.</p>
+        <button id="restart-button" class="play-btn">ابدأ من جديد</button>
+        <a href="math_home.html" class="exit-btn">خروج</a>
+    </div>
+
+    <audio id="click-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-button-press-1033.mp3" preload="auto"></audio>
+    <audio id="correct-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-positive-notification-295.mp3" preload="auto"></audio>
+    <audio id="wrong-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-bass-buzzer-948.mp3" preload="auto"></audio>
+    <audio id="cash-register-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-fast-cash-register-2900.mp3" preload="auto"></audio>
+
+    <script>
+        // المتغيرات وعناصر الواجهة
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startButton = document.getElementById('start-button');
+        const restartButton = document.getElementById('restart-button');
+        const characterText = document.getElementById('character-text');
+        const toysContainer = document.getElementById('toys-container');
+        const problemArea = document.getElementById('problem-area');
+        const mathProblem = document.getElementById('math-problem');
+        const answerInput = document.getElementById('answer-input');
+        const keypad = document.getElementById('virtual-keypad');
+        const cartContainer = document.getElementById('cart');
+        const feedbackMessage = document.getElementById('feedback-message');
+        
+        const clickSound = document.getElementById('click-sound');
+        const correctSound = document.getElementById('correct-sound');
+        const wrongSound = document.getElementById('wrong-sound');
+        const cashRegisterSound = document.getElementById('cash-register-sound');
+
+        let solvedProblems = 0;
+        let currentProblem = null;
+        const totalProblemsPerLevel = 5;
+        let availableToys = [];
+
+        // بيانات الألعاب والمستويات
+        const levels = {
+            1: [
+                { name: 'بيت الشجرة', price: 25, initialAmount: 50, emoji: '🏠' },
+                { name: 'كرة القدم', price: 10, initialAmount: 35, emoji: '⚽' },
+                { name: 'السيارة', price: 15, initialAmount: 40, emoji: '🚗' },
+                { name: 'الدب المحشو', price: 20, initialAmount: 60, emoji: '🧸' },
+                { name: 'القطار', price: 5, initialAmount: 25, emoji: '🚂' }
+            ],
+            2: [
+                { name: 'الدراجة', price: 45, initialAmount: 85, emoji: '🚲' },
+                { name: 'البيانو', price: 60, initialAmount: 110, emoji: '🎹' },
+                { name: 'الروبوت', price: 30, initialAmount: 72, emoji: '🤖' },
+                { name: 'القلعة', price: 65, initialAmount: 150, emoji: '🏰' },
+                { name: 'الطائرة الورقية', price: 49, initialAmount: 99, emoji: '🪁' }
+            ],
+            3: [
+                { name: 'المسدس المائي', price: 125, initialAmount: 250, emoji: '🔫' },
+                { name: 'البالون', price: 150, initialAmount: 320, emoji: '🎈' },
+                { name: 'الديناصور العملاق', price: 180, initialAmount: 400, emoji: '🦖' },
+                { name: 'الصاروخ الفضائي', price: 275, initialAmount: 550, emoji: '🚀' },
+                { name: 'مجموعة المزرعة', price: 390, initialAmount: 780, emoji: '🚜' }
+            ]
+        };
+
+        let currentLevel = 1;
+
+        // وظيفة لخلط عناصر المصفوفة
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // بدء اللعبة
+        function startGame() {
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            currentLevel = 1;
+            loadLevel();
+        }
+
+        // تحميل ألعاب المستوى الحالي
+        function loadLevel() {
+            const levelData = levels[currentLevel];
+            if (!levelData) {
+                showEndScreen();
+                return;
+            }
+            
+            // إعادة تعيين حالة اللعبة للمستوى الجديد
+            availableToys = shuffle([...levelData]);
+            toysContainer.innerHTML = '';
+            problemArea.classList.add('hidden');
+            cartContainer.innerHTML = '';
+            feedbackMessage.textContent = 'مرحباً بك في بنك الطرح! اختر لعبة لشرائها.';
+            solvedProblems = 0;
+            displayToys();
+        }
+        
+        // دالة لعرض الألعاب المتاحة حالياً
+        function displayToys() {
+            toysContainer.innerHTML = '';
+            availableToys.forEach(toy => {
+                const toyCard = document.createElement('div');
+                toyCard.className = 'toy-card';
+                toyCard.innerHTML = `
+                    <span class="toy-emoji">${toy.emoji}</span>
+                    <p class="toy-price">${toy.price} ريال</p>
+                `;
+                toyCard.addEventListener('click', () => selectToy(toy));
+                toysContainer.appendChild(toyCard);
+            });
+        }
+
+        // اختيار لعبة
+        function selectToy(toy) {
+            clickSound.play();
+            
+            // إزالة اللعبة المختارة من قائمة الألعاب المتاحة
+            const toyIndex = availableToys.findIndex(t => t.name === toy.name);
+            if (toyIndex > -1) {
+                availableToys.splice(toyIndex, 1);
+            }
+            
+            toysContainer.innerHTML = '';
+            problemArea.classList.remove('hidden');
+            
+            const initialAmount = toy.initialAmount;
+            const price = toy.price;
+            const correctResult = initialAmount - price;
+            
+            currentProblem = { toy, initialAmount, price, correctResult };
+
+            characterText.textContent = `سعر ${toy.name} هو ${price} ريال، ولديك ${initialAmount} ريال في البنك. كم سيتبقى معك بعد الشراء؟`;
+            mathProblem.textContent = `${initialAmount} - ${price} = ?`;
+            answerInput.value = '';
+            
+            showKeypad();
+        }
+
+        // إظهار لوحة المفاتيح
+        function showKeypad() {
+            keypad.innerHTML = '';
+            const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'مسح', '✓'];
+            
+            digits.forEach(digit => {
+                const button = document.createElement('button');
+                button.textContent = digit;
+                button.className = 'keypad-button';
+                if (digit === 'مسح') {
+                    button.classList.add('action');
+                    button.addEventListener('click', () => answerInput.value = '');
+                } else if (digit === '✓') {
+                    button.classList.add('action');
+                    button.addEventListener('click', checkAnswer);
+                } else {
+                    button.addEventListener('click', () => answerInput.value += digit);
+                }
+                keypad.appendChild(button);
+            });
+        }
+
+        // التحقق من الإجابة
+        function checkAnswer() {
+            const userAnswer = parseInt(answerInput.value);
+            if (userAnswer === currentProblem.correctResult) {
+                correctSound.play();
+                cashRegisterSound.play();
+                feedbackMessage.textContent = 'أحسنت! الإجابة صحيحة.';
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.textContent = currentProblem.toy.emoji;
+                cartContainer.appendChild(cartItem);
+                
+                solvedProblems++;
+                
+                problemArea.classList.add('hidden');
+                answerInput.value = '';
+
+                if (solvedProblems >= totalProblemsPerLevel) {
+                    if (levels[currentLevel + 1]) {
+                        setTimeout(() => {
+                            feedbackMessage.textContent = `ممتاز! تم الانتقال للمستوى ${currentLevel + 1}...`;
+                            currentLevel++;
+                            setTimeout(loadLevel, 2000);
+                        }, 1500);
+                    } else {
+                        setTimeout(showEndScreen, 1500);
+                    }
+                } else {
+                    setTimeout(() => {
+                        characterText.textContent = `رائع! اختر لعبة أخرى. (${solvedProblems}/${totalProblemsPerLevel})`;
+                        displayToys();
+                    }, 1500);
+                }
+            } else {
+                wrongSound.play();
+                feedbackMessage.textContent = 'حاول مرة أخرى. فكر جيدًا!';
+                answerInput.value = '';
+            }
+        }
+        
+        // نهاية اللعبة
+        function showEndScreen() {
+            gameScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+        }
+
+        // إعادة تشغيل اللعبة
+        function restartGame() {
+            endScreen.classList.add('hidden');
+            startGame();
+        }
+
+        // أحداث الأزرار
+        startButton.addEventListener('click', startGame);
+        restartButton.addEventListener('click', restartGame);
+    </script>
+</body>
+</html>

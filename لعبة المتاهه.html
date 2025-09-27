@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المتاهة الهندسية</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            direction: rtl;
+            color: #333;
+        }
+        .game-container {
+            width: 90%;
+            max-width: 800px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            text-align: center;
+        }
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+        }
+        .screen.active {
+            display: flex;
+        }
+        h1 {
+            color: #764ba2;
+        }
+        .play-btn {
+            padding: 12px 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 50px;
+            background: #667eea;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none; /* لإزالة الخط تحت الرابط */
+            display: inline-block; /* لجعله يتصرف كزر */
+        }
+        .play-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        #maze-grid {
+            display: grid;
+            border: 5px solid #764ba2;
+            border-radius: 10px;
+            margin: 20px auto;
+            background-color: #f0f0f0;
+        }
+        .maze-cell {
+            position: relative;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            background-color: #f0f0f0;
+            transition: background-color 0.3s;
+        }
+        .maze-cell.square {
+            background-color: #e0e0e0;
+        }
+        .maze-cell.player {
+            background-color: #ffeb3b; /* Player cell highlight */
+        }
+        .player-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #2196f3;
+            border-radius: 50%;
+            transition: transform 0.3s ease-in-out;
+            z-index: 10;
+        }
+        .maze-cell.start .player-icon {
+            background-color: #4caf50;
+        }
+        .maze-cell.end {
+            background-color: #e91e63; /* End cell highlight */
+        }
+        .player-icon {
+            position: absolute;
+        }
+        .controls {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-areas: ". up ." "left . right" ". down .";
+            gap: 10px;
+        }
+        .controls button {
+            background-color: #764ba2;
+            color: white;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        #up { grid-area: up; }
+        #down { grid-area: down; }
+        #left { grid-area: left; }
+        #right { grid-area: right; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div id="start-screen" class="screen active">
+            <h1>المتاهة الهندسية</h1>
+            <p>تحرك عبر المتاهة مروراً بالمربعات فقط!</p>
+            <button id="start-button" class="play-btn">ابدأ اللعبة</button>
+            <a href="math_home.html" class="play-btn" style="margin-top: 1.5rem;">العودة للقائمة الرئيسية</a>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <h2>المرحلة <span id="level-display">1</span></h2>
+            <div id="maze-grid"></div>
+            <div class="controls">
+                <button id="up">▲</button>
+                <button id="left">◀</button>
+                <button id="right">▶</button>
+                <button id="down">▼</button>
+            </div>
+        </div>
+
+        <div id="end-screen" class="screen">
+            <h1 id="end-message"></h1>
+            <button id="next-level-button" class="play-btn">المرحلة التالية</button>
+            <button id="restart-button" class="play-btn" style="display:none;">إعادة اللعب</button>
+            <a href="math_home.html" class="play-btn" style="margin-top: 1.5rem;">العودة للقائمة الرئيسية</a>
+        </div>
+    </div>
+    
+    <script>
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startButton = document.getElementById('start-button');
+        const nextLevelButton = document.getElementById('next-level-button');
+        const restartButton = document.getElementById('restart-button');
+        const mazeGrid = document.getElementById('maze-grid');
+        const levelDisplay = document.getElementById('level-display');
+        const endMessage = document.getElementById('end-message');
+        const upButton = document.getElementById('up');
+        const downButton = document.getElementById('down');
+        const leftButton = document.getElementById('left');
+        const rightButton = document.getElementById('right');
+
+        let currentLevel = 0;
+        let playerPos = { row: 0, col: 0 };
+        
+        // Game levels, each with a different maze layout
+        const levels = [
+            // Level 1
+            {
+                maze: [
+                    ['end', 'square', 'circle', 'square', 'triangle'],
+                    ['circle', 'square', 'square', 'square', 'circle'],
+                    ['square', 'square', 'circle', 'square', 'square'],
+                    ['square', 'circle', 'square', 'square', 'square'],
+                    ['square', 'square', 'square', 'circle', 'start']
+                ],
+                start: { row: 4, col: 4 },
+                end: { row: 0, col: 0 }
+            },
+            // Level 2
+            {
+                maze: [
+                    ['end', 'square', 'circle', 'square', 'square'],
+                    ['circle', 'square', 'square', 'circle', 'square'],
+                    ['square', 'square', 'circle', 'square', 'square'],
+                    ['circle', 'square', 'square', 'circle', 'square'],
+                    ['square', 'square', 'square', 'square', 'start']
+                ],
+                start: { row: 4, col: 4 },
+                end: { row: 0, col: 0 }
+            },
+            // Level 3
+            {
+                maze: [
+                    ['end', 'square', 'square', 'circle', 'square'],
+                    ['circle', 'square', 'circle', 'square', 'square'],
+                    ['square', 'square', 'square', 'square', 'circle'],
+                    ['square', 'circle', 'square', 'square', 'square'],
+                    ['square', 'square', 'square', 'circle', 'start']
+                ],
+                start: { row: 4, col: 4 },
+                end: { row: 0, col: 0 }
+            },
+            // Level 4
+            {
+                maze: [
+                    ['end', 'square', 'circle', 'square', 'square', 'square'],
+                    ['square', 'square', 'square', 'square', 'circle', 'square'],
+                    ['circle', 'square', 'circle', 'circle', 'square', 'square'],
+                    ['square', 'square', 'square', 'circle', 'square', 'circle'],
+                    ['square', 'circle', 'square', 'square', 'square', 'square'],
+                    ['square', 'square', 'square', 'circle', 'square', 'start']
+                ],
+                start: { row: 5, col: 5 },
+                end: { row: 0, col: 0 }
+            },
+            // Level 5
+            {
+                maze: [
+                    ['end', 'square', 'square', 'square', 'circle', 'square'],
+                    ['circle', 'square', 'circle', 'square', 'square', 'square'],
+                    ['square', 'square', 'circle', 'square', 'circle', 'circle'],
+                    ['square', 'circle', 'square', 'square', 'square', 'square'],
+                    ['square', 'square', 'square', 'circle', 'square', 'square'],
+                    ['circle', 'square', 'square', 'square', 'square', 'start']
+                ],
+                start: { row: 5, col: 5 },
+                end: { row: 0, col: 0 }
+            },
+            // Level 6
+            {
+                maze: [
+                    ['end', 'square', 'circle', 'square', 'square', 'square', 'square'],
+                    ['square', 'square', 'circle', 'square', 'circle', 'circle', 'square'],
+                    ['square', 'circle', 'square', 'square', 'square', 'square', 'square'],
+                    ['square', 'square', 'circle', 'circle', 'square', 'circle', 'square'],
+                    ['circle', 'square', 'square', 'square', 'square', 'square', 'square'],
+                    ['square', 'square', 'circle', 'square', 'circle', 'square', 'circle'],
+                    ['square', 'square', 'square', 'square', 'square', 'square', 'start']
+                ],
+                start: { row: 6, col: 6 },
+                end: { row: 0, col: 0 }
+            },
+            // Level 7
+            {
+                maze: [
+                    ['end', 'square', 'square', 'circle', 'square', 'square', 'square'],
+                    ['square', 'circle', 'square', 'square', 'square', 'circle', 'square'],
+                    ['square', 'square', 'square', 'circle', 'square', 'square', 'square'],
+                    ['circle', 'square', 'circle', 'square', 'square', 'circle', 'square'],
+                    ['square', 'square', 'square', 'square', 'circle', 'square', 'square'],
+                    ['square', 'circle', 'square', 'square', 'square', 'square', 'square'],
+                    ['square', 'square', 'square', 'circle', 'circle', 'square', 'start']
+                ],
+                start: { row: 6, col: 6 },
+                end: { row: 0, col: 0 }
+            }
+        ];
+
+        function createMaze(levelData) {
+            mazeGrid.innerHTML = '';
+            mazeGrid.style.gridTemplateColumns = `repeat(${levelData.maze[0].length}, 1fr)`;
+            
+            levelData.maze.forEach((row, rowIndex) => {
+                row.forEach((cellType, colIndex) => {
+                    const cell = document.createElement('div');
+                    cell.classList.add('maze-cell', cellType);
+                    
+                    if (cellType === 'start' || cellType === 'end') {
+                        const icon = document.createElement('div');
+                        icon.classList.add('player-icon');
+                        if (cellType === 'start') {
+                            icon.style.backgroundColor = '#4caf50';
+                        }
+                        if (cellType === 'end') {
+                            icon.style.backgroundColor = '#e91e63';
+                        }
+                        cell.appendChild(icon);
+                    } else if (cellType !== 'square') {
+                        const svg = createShapeSvg(cellType);
+                        cell.appendChild(svg);
+                    }
+
+                    mazeGrid.appendChild(cell);
+                });
+            });
+            updatePlayerPosition();
+        }
+
+        function createShapeSvg(type) {
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("viewBox", "0 0 100 100");
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("fill", "#764ba2");
+            
+            let d;
+            switch(type) {
+                case 'circle':
+                    d = 'M 50, 10 A 40,40 0 1,1 50,90 A 40,40 0 1,1 50,10 Z';
+                    break;
+                case 'triangle':
+                    d = 'M 50,10 L 90,90 L 10,90 Z';
+                    break;
+                default:
+                    d = '';
+            }
+            path.setAttribute("d", d);
+            svg.appendChild(path);
+            svg.style.width = '80%';
+            svg.style.height = '80%';
+            return svg;
+        }
+
+        function startGame() {
+            startScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            currentLevel = 0;
+            loadLevel();
+        }
+
+        function loadLevel() {
+            if (currentLevel < levels.length) {
+                const levelData = levels[currentLevel];
+                playerPos = { ...levelData.start };
+                levelDisplay.textContent = currentLevel + 1;
+                createMaze(levelData);
+            } else {
+                endScreen.classList.add('active');
+                gameScreen.classList.remove('active');
+                endMessage.textContent = 'لقد أكملت جميع المراحل!';
+                nextLevelButton.style.display = 'none';
+                restartButton.style.display = 'block';
+            }
+        }
+
+        function updatePlayerPosition() {
+            const allCells = document.querySelectorAll('.maze-cell');
+            allCells.forEach(cell => cell.classList.remove('player'));
+            const playerCell = document.querySelector(`.maze-cell:nth-child(${playerPos.row * levels[currentLevel].maze[0].length + playerPos.col + 1})`);
+            if (playerCell) {
+                playerCell.classList.add('player');
+            }
+        }
+
+        function movePlayer(direction) {
+            let newPos = { ...playerPos };
+            switch(direction) {
+                case 'up': newPos.row--; break;
+                case 'down': newPos.row++; break;
+                case 'left': newPos.col--; break;
+                case 'right': newPos.col++; break;
+            }
+            
+            if (isValidMove(newPos)) {
+                playerPos = newPos;
+                updatePlayerPosition();
+                checkGameState();
+            } else {
+                // Play error sound/animation
+            }
+        }
+
+        function isValidMove(pos) {
+            const maze = levels[currentLevel].maze;
+            if (pos.row < 0 || pos.row >= maze.length || pos.col < 0 || pos.col >= maze[0].length) {
+                return false;
+            }
+            const cellType = maze[pos.row][pos.col];
+            return cellType === 'square' || cellType === 'end';
+        }
+
+        function checkGameState() {
+            const levelData = levels[currentLevel];
+            if (playerPos.row === levelData.end.row && playerPos.col === levelData.end.col) {
+                endScreen.classList.add('active');
+                gameScreen.classList.remove('active');
+                endMessage.textContent = 'لقد فزت! مبروك!';
+                nextLevelButton.style.display = 'block';
+                restartButton.style.display = 'none';
+            }
+        }
+
+        startButton.addEventListener('click', startGame);
+        nextLevelButton.addEventListener('click', () => {
+            currentLevel++;
+            endScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            loadLevel();
+        });
+        restartButton.addEventListener('click', startGame);
+
+        upButton.addEventListener('click', () => movePlayer('up'));
+        downButton.addEventListener('click', () => movePlayer('down'));
+        leftButton.addEventListener('click', () => movePlayer('left'));
+        rightButton.addEventListener('click', () => movePlayer('right'));
+        
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                    movePlayer('up');
+                    break;
+                case 'ArrowDown':
+                case 's':
+                    movePlayer('down');
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                    movePlayer('left');
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                    movePlayer('right');
+                    break;
+            }
+        });
+
+    </script>
+</body>
+</html>

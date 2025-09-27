@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الضمائر</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        
+        /* CSS Variables based on the provided color palette */
+        :root {
+            --primary-color: #667EEA;
+            --secondary-color: #E0F7FA;
+            --text-color: #333;
+            --sub-text-color: #555;
+            --card-bg: #FFFFFF;
+            --shadow-light: rgba(0,0,0,0.08);
+            --shadow-hover: rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #B3E0F2 100%);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px var(--shadow-light);
+        }
+
+        .title-box {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            padding: 0.5rem 1rem;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.4);
+            margin-bottom: 2rem;
+        }
+
+        .title-box h1 {
+            color: var(--primary-color);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: var(--sub-text-color);
+        }
+
+        .game-info div {
+            flex-grow: 1;
+            text-align: center;
+            background: #f0f0f0;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        #sentence-display {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: var(--text-color);
+            direction: rtl;
+        }
+        
+        .choices {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .choice-button {
+            padding: 1rem;
+            background: var(--card-bg);
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+
+        .choice-button:hover {
+            background-color: var(--primary-color);
+            color: var(--card-bg);
+            box-shadow: 0 4px 6px rgba(102, 126, 234, 0.4);
+        }
+        
+        .choice-button:active {
+            transform: scale(0.98);
+        }
+        
+        .correct {
+            background-color: #22c55e !important;
+            border-color: #22c55e !important;
+            color: white !important;
+        }
+
+        .incorrect {
+            background-color: #ef4444 !important;
+            border-color: #ef4444 !important;
+            color: white !important;
+        }
+
+        .button {
+            padding: 0.75rem 2rem;
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            font-weight: bold;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background 0.3s ease, color 0.3s ease;
+            user-select: none;
+            width: 100%;
+        }
+
+        .button:hover {
+            background: var(--primary-color);
+            color: var(--card-bg);
+            box-shadow: 0 4px 6px rgba(102, 126, 234, 0.4);
+        }
+        
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border: 2px solid var(--primary-color);
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message-box button {
+            background: var(--primary-color);
+            color: var(--card-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .message-box button:hover {
+            background: #5067d0;
+        }
+
+        /* Responsive styles for smaller screens */
+        @media (max-width: 640px) {
+            .container {
+                padding: 1rem;
+            }
+            .game-info {
+                flex-direction: column;
+            }
+            .game-info div {
+                width: 100%;
+            }
+            #sentence-display {
+                font-size: 1.25rem;
+            }
+            .choice-button {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body dir="rtl">
+    <div class="container">
+        <div class="title-box">
+            <h1 class="text-3xl font-bold">تحدي الضمائر</h1>
+        </div>
+
+        <div class="game-info hidden">
+            <div>النقاط: <span id="score">0</span></div>
+            <div>الوقت المتبقي: <span id="time-remaining">60</span> ثانية</div>
+        </div>
+        
+        <div id="game-controls" class="hidden">
+            <div class="game-area">
+                <p id="sentence-display">...</p>
+                <div id="choices" class="choices"></div>
+            </div>
+            <button id="next-button" class="button">الكلمة التالية</button>
+        </div>
+
+        <button id="start-button" class="button">ابدأ التحدي</button>
+    </div>
+
+    <div id="message-box" class="message-box">
+        <h2 class="text-2xl font-bold" id="message-title"></h2>
+        <p id="message-text"></p>
+        <button id="close-message-button">موافق</button>
+    </div>
+
+    <script>
+        const sentenceDisplay = document.getElementById('sentence-display');
+        const choicesContainer = document.getElementById('choices');
+        const startButton = document.getElementById('start-button');
+        const scoreSpan = document.getElementById('score');
+        const timeRemainingSpan = document.getElementById('time-remaining');
+        const gameInfo = document.querySelector('.game-info');
+        const gameControls = document.getElementById('game-controls');
+        const messageBox = document.getElementById('message-box');
+        const messageTitle = document.getElementById('message-title');
+        const messageText = document.getElementById('message-text');
+        const closeMessageButton = document.getElementById('close-message-button');
+        const nextButton = document.getElementById('next-button');
+
+        let score = 0;
+        let time = 60;
+        let timerInterval;
+        let gameRunning = false;
+        let currentQuestion;
+
+        const questions = [
+            { pronoun: 'هو', sentence: '____ يلعب بالكرة.' },
+            { pronoun: 'هي', sentence: '____ تقرأ كتاباً.' },
+            { pronoun: 'أنا', sentence: '____ أحب اللغة العربية.' },
+            { pronoun: 'نحن', sentence: '____ نذهب إلى المدرسة.' },
+            { pronoun: 'أنتم', sentence: '____ طلاب مجتهدون.' },
+            { pronoun: 'أنتن', sentence: '____ معلمات رائعات.' },
+            { pronoun: 'أنتَ', sentence: '____ مهندس ماهر.' },
+            { pronoun: 'أنتِ', sentence: '____ طبيبة ناجحة.' },
+            { pronoun: 'هما', sentence: '____ يدرسان بجد.' },
+            { pronoun: 'هم', sentence: '____ يكتبون القصص.' },
+            { pronoun: 'هن', sentence: '____ يزرعن الأشجار.' },
+            // 9 new sentences added below
+            { pronoun: 'هو', sentence: '____ يحب الرسم.' },
+            { pronoun: 'هي', sentence: '____ طباخة ماهرة.' },
+            { pronoun: 'أنا', sentence: '____ أسافر إلى الخارج.' },
+            { pronoun: 'نحن', sentence: '____ نزور جدتنا.' },
+            { pronoun: 'أنتم', sentence: '____ أصدقائي المخلصون.' },
+            { pronoun: 'أنتن', sentence: '____ طبيبات المستقبل.' },
+            { pronoun: 'هما', sentence: '____ يتحدثان بهدوء.' },
+            { pronoun: 'هم', sentence: '____ يزرعون حديقتهم.' },
+            { pronoun: 'هن', sentence: '____ يحفظن القرآن.' }
+        ];
+
+        const allPronouns = ['هو', 'هي', 'أنا', 'نحن', 'أنتم', 'أنتن', 'أنتَ', 'أنتِ', 'هما', 'هم', 'هن'];
+
+        const getRandomQuestion = () => {
+            const randomIndex = Math.floor(Math.random() * questions.length);
+            return questions[randomIndex];
+        };
+
+        const displayNewQuestion = () => {
+            currentQuestion = getRandomQuestion();
+            sentenceDisplay.textContent = currentQuestion.sentence;
+            
+            // Generate choices
+            const choices = [currentQuestion.pronoun];
+            const incorrectPronouns = allPronouns.filter(p => p !== currentQuestion.pronoun);
+            while (choices.length < 4) {
+                const randomIndex = Math.floor(Math.random() * incorrectPronouns.length);
+                const randomPronoun = incorrectPronouns[randomIndex];
+                if (!choices.includes(randomPronoun)) {
+                    choices.push(randomPronoun);
+                }
+            }
+            
+            // Shuffle choices
+            choices.sort(() => Math.random() - 0.5);
+
+            choicesContainer.innerHTML = '';
+            choices.forEach(pronoun => {
+                const button = document.createElement('button');
+                button.classList.add('choice-button');
+                button.textContent = pronoun;
+                button.addEventListener('click', () => checkAnswer(button, pronoun));
+                choicesContainer.appendChild(button);
+            });
+            
+            nextButton.classList.add('hidden');
+        };
+
+        const updateTimer = () => {
+            time--;
+            timeRemainingSpan.textContent = time;
+            if (time <= 0) {
+                endGame();
+            }
+        };
+
+        const startGame = () => {
+            if (gameRunning) return;
+            gameRunning = true;
+            score = 0;
+            time = 60;
+            scoreSpan.textContent = score;
+            timeRemainingSpan.textContent = time;
+            
+            startButton.classList.add('hidden');
+            gameInfo.classList.remove('hidden');
+            gameControls.classList.remove('hidden');
+            
+            displayNewQuestion();
+            timerInterval = setInterval(updateTimer, 1000);
+        };
+
+        const checkAnswer = (button, selectedPronoun) => {
+            if (!gameRunning) return;
+
+            const isCorrect = selectedPronoun === currentQuestion.pronoun;
+            const choiceButtons = choicesContainer.querySelectorAll('.choice-button');
+
+            choiceButtons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === currentQuestion.pronoun) {
+                    btn.classList.add('correct');
+                } else {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                scoreSpan.textContent = score;
+                setTimeout(() => {
+                    displayNewQuestion();
+                }, 1000);
+            } else {
+                 setTimeout(() => {
+                    displayNewQuestion();
+                }, 1000);
+            }
+        };
+
+        const endGame = () => {
+            gameRunning = false;
+            clearInterval(timerInterval);
+            gameControls.classList.add('hidden');
+            gameInfo.classList.add('hidden');
+            startButton.classList.remove('hidden');
+            
+            showMessage('انتهى التحدي!', `لقد أكملت ${score} جملة بشكل صحيح.`);
+        };
+        
+        // Show a custom message box
+        const showMessage = (title, text) => {
+            messageTitle.textContent = title;
+            messageText.textContent = text;
+            messageBox.style.display = 'flex';
+        };
+
+        // Event listeners
+        startButton.addEventListener('click', startGame);
+        closeMessageButton.addEventListener('click', () => {
+            messageBox.style.display = 'none';
+        });
+
+        window.onload = () => {
+            showMessage('مرحباً بك في تحدي الضمائر!', 'اختر الضمير المناسب لكل جملة قبل انتهاء الوقت. لديك 60 ثانية.');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة صيد الضرب</title>
+    <style>
+        /* أنماط الجسم والخلفية المتدرجة */
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* حاوية الشاشات */
+        .screen {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 800px;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .hidden {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        /* شاشة البداية */
+        #start-screen {
+            background-image: url('Gemini_Generated_Image_5rni8e5rni8e5rni.png');
+            background-size: cover;
+            background-position: center;
+            border: none;
+        }
+
+        #start-screen h1 {
+            font-size: 3.5em;
+            color: white;
+            text-shadow: 3px 3px 5px rgba(0,0,0,0.5);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        /* أنماط الأزرار */
+        .play-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            background: linear-gradient(45deg, #ee5a52, #ff6b6b);
+        }
+
+        /* شاشة اللعبة */
+        #game-screen {
+            justify-content: flex-start;
+            position: relative;
+            background-color: rgba(69, 183, 209, 0.8);
+            backdrop-filter: blur(5px);
+            min-height: 80vh;
+        }
+
+        #game-screen h2 {
+            font-size: 2.5em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        
+        #problem-container {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin: 20px auto;
+            width: fit-content;
+        }
+
+        /* حوض السمك في الوسط */
+        #fish-tank {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 250px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #4682B4 100%);
+            border: 8px solid #8B4513;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            z-index: 5;
+        }
+
+        #fish-tank::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 48%, rgba(255,255,255,0.1) 50%, transparent 52%);
+            pointer-events: none;
+        }
+
+        /* حاوية الأرقام داخل الحوض */
+        #number-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .number {
+            position: absolute;
+            font-size: 2.5em;
+            cursor: pointer;
+            transition: transform 0.3s ease, opacity 0.5s ease;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+        }
+
+        /* حركة الأرقام الدائرية */
+        @keyframes circular-float {
+            0% { transform: rotate(0deg) translateX(80px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(80px) rotate(-360deg); }
+        }
+
+        .number.start-animation {
+            animation: circular-float 10s linear infinite;
+        }
+
+        /* النباتات المائية */
+        .seaweed {
+            position: absolute;
+            bottom: 0;
+            width: 15px;
+            background: #228B22;
+            border-radius: 50% 50% 0 0;
+            animation: sway 3s ease-in-out infinite;
+        }
+
+        .seaweed:nth-child(1) { left: 20px; height: 80px; animation-delay: 0s; }
+        .seaweed:nth-child(2) { left: 50px; height: 60px; animation-delay: 0.5s; }
+        .seaweed:nth-child(3) { right: 30px; height: 70px; animation-delay: 1s; }
+        .seaweed:nth-child(4) { right: 60px; height: 50px; animation-delay: 1.5s; }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        /* الفقاعات */
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: bubble-rise 4s linear infinite;
+        }
+
+        .bubble:nth-child(5) { left: 100px; width: 8px; height: 8px; animation-delay: 0s; }
+        .bubble:nth-child(6) { left: 200px; width: 6px; height: 6px; animation-delay: 1s; }
+        .bubble:nth-child(7) { left: 300px; width: 10px; height: 10px; animation-delay: 2s; }
+
+        @keyframes bubble-rise {
+            0% { bottom: 0; opacity: 0; transform: translateX(0); }
+            50% { opacity: 1; transform: translateX(20px); }
+            100% { bottom: 100%; opacity: 0; transform: translateX(-10px); }
+        }
+
+        /* الأسماك الزينة */
+        .decorative-fish {
+            position: absolute;
+            font-size: 1.5em;
+            animation: fish-swim 8s linear infinite;
+        }
+
+        .decorative-fish:nth-child(8) { top: 30px; animation-delay: 0s; color: #FF6347; }
+        .decorative-fish:nth-child(9) { top: 80px; animation-delay: 2s; color: #FFD700; }
+        .decorative-fish:nth-child(10) { top: 130px; animation-delay: 4s; color: #32CD32; }
+
+        @keyframes fish-swim {
+            0% { left: -50px; transform: scaleX(1); }
+            45% { transform: scaleX(1); }
+            50% { left: calc(50% - 25px); transform: scaleX(-1); }
+            95% { transform: scaleX(-1); }
+            100% { left: calc(100% + 50px); transform: scaleX(-1); }
+        }
+
+        #feedback-message {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 30px;
+            color: #ff6b6b;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        /* سلة السمك */
+        #fish-basket {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border: 3px dashed #fff;
+            z-index: 15;
+        }
+
+        #fish-count {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        #fish-icon {
+            font-size: 4em;
+        }
+
+        /* شاشة النهاية */
+        #end-screen h1 {
+            color: white;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+        }
+        
+        /* أنماط زر الخروج الجديد */
+        .exit-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .exit-btn:hover {
+            transform: translateY(-2px);
+            background: #d32f2f;
+        }
+
+        /* وضع زر الخروج في شاشة اللعب */
+        #game-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div id="start-screen" class="screen">
+        <h1 class="fade-in">صيد الضرب</h1>
+        <button id="start-button" class="play-btn">هيا نبدأ الصيد!</button>
+    </div>
+
+    <div id="game-screen" class="screen hidden">
+        <div id="problem-container"></div>
+        
+        <div id="fish-tank">
+            <div class="seaweed"></div>
+            <div class="seaweed"></div>
+            <div class="seaweed"></div>
+            <div class="seaweed"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="decorative-fish"></div>
+            <div class="decorative-fish"></div>
+            <div class="decorative-fish"></div>
+            <div id="number-container"></div>
+        </div>
+        
+        <div id="feedback-message"></div>
+        <div id="fish-basket">
+            <span id="fish-count">0</span>
+            <span id="fish-icon"></span>
+        </div>
+        
+        <div id="game-controls">
+            <a href="math_home.html" class="btn exit-btn">خروج</a>
+        </div>
+    </div>
+
+    <div id="end-screen" class="screen hidden">
+        <h1>أنت الآن صياد ماهر! 🎉</h1>
+        <p>لقد أتقنت الضرب بنجاح.</p>
+        <button id="restart-button" class="play-btn">ابدأ من جديد</button>
+        <a href="math_home.html" class="exit-btn">خروج</a>
+    </div>
+
+    <audio id="start-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-button-press-1033.mp3" preload="auto"></audio>
+    <audio id="correct-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-positive-notification-295.mp3" preload="auto"></audio>
+    <audio id="wrong-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-bass-buzzer-948.mp3" preload="auto"></audio>
+    <audio id="success-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-game-success-822.mp3" preload="auto"></audio>
+    <audio id="background-music" src="https://assets.mixkit.co/sfx/preview/mixkit-underwater-bubbles-285.mp3" preload="auto" loop></audio>
+
+    <script>
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startButton = document.getElementById('start-button');
+        const restartButton = document.getElementById('restart-button');
+        const problemContainer = document.getElementById('problem-container');
+        const numberContainer = document.getElementById('number-container');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const fishCountElement = document.getElementById('fish-count');
+        const exitButton = document.querySelector('#game-controls .exit-btn');
+        
+        const startSound = document.getElementById('start-sound');
+        const correctSound = document.getElementById('correct-sound');
+        const wrongSound = document.getElementById('wrong-sound');
+        const successSound = document.getElementById('success-sound');
+        const backgroundMusic = document.getElementById('background-music');
+        
+        let currentLevel = 1;
+        let solvedProblems = 0;
+        const totalProblemsPerLevel = 10;
+        let currentProblem = null;
+        let isGameRunning = false;
+        
+        const levels = {
+            1: { min1: 2, max1: 5, min2: 2, max2: 5, title: "المستوى الأول (سهل)" },
+            2: { min1: 6, max1: 9, min2: 6, max2: 9, title: "المستوى الثاني (متوسط)" },
+            3: { min1: 10, max1: 12, min2: 10, max2: 12, title: "المستوى الثالث (صعب)" }
+        };
+
+        function startGame() {
+            startSound.play();
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            currentLevel = 1;
+            solvedProblems = 0;
+            fishCountElement.textContent = solvedProblems;
+            isGameRunning = true;
+            backgroundMusic.play();
+            loadLevel();
+        }
+
+        function loadLevel() {
+            const levelData = levels[currentLevel];
+            if (!levelData) {
+                showEndScreen();
+                return;
+            }
+            
+            feedbackMessage.textContent = `${levelData.title}`;
+            solvedProblems = 0;
+            fishCountElement.textContent = solvedProblems;
+            generateProblem();
+        }
+
+        function generateProblem() {
+            const levelData = levels[currentLevel];
+            const num1 = Math.floor(Math.random() * (levelData.max1 - levelData.min1 + 1)) + levelData.min1;
+            const num2 = Math.floor(Math.random() * (levelData.max2 - levelData.min2 + 1)) + levelData.min2;
+            const correctAnswer = num1 * num2;
+            currentProblem = { num1, num2, correctAnswer };
+
+            problemContainer.textContent = `${num1} × ${num2} = ?`;
+            generateNumbers(correctAnswer);
+        }
+
+        function generateNumbers(correctAnswer) {
+            numberContainer.innerHTML = '';
+            const numberCount = 5;
+            let answers = [correctAnswer];
+            
+            while (answers.length < numberCount) {
+                let randomAnswer = Math.floor(Math.random() * (144 - 4 + 1)) + 4;
+                if (!answers.includes(randomAnswer)) {
+                    answers.push(randomAnswer);
+                }
+            }
+
+            shuffleArray(answers);
+
+            answers.forEach(answer => {
+                const numberDiv = document.createElement('div');
+                numberDiv.textContent = answer;
+                numberDiv.classList.add('number');
+                
+                if (answer === correctAnswer) {
+                    numberDiv.setAttribute('data-correct', 'true');
+                }
+                
+                const containerWidth = numberContainer.offsetWidth;
+                const containerHeight = numberContainer.offsetHeight;
+                const top = Math.random() * (containerHeight - 40) + 20;
+                const left = Math.random() * (containerWidth - 40) + 20;
+
+                numberDiv.style.top = `${top}px`;
+                numberDiv.style.left = `${left}px`;
+                
+                numberDiv.style.animationDirection = Math.random() > 0.5 ? 'normal' : 'reverse';
+                numberDiv.style.animationDuration = `${Math.random() * 8 + 5}s`;
+                numberDiv.style.animationDelay = `${Math.random() * -5}s`;
+                
+                numberDiv.style.color = `#${Math.floor(Math.random()*16777215).toString(16)}`;
+
+                numberDiv.addEventListener('click', handleNumberClick);
+                numberContainer.appendChild(numberDiv);
+
+                setTimeout(() => {
+                    numberDiv.classList.add('start-animation');
+                }, 10);
+            });
+        }
+
+        function handleNumberClick(event) {
+            if (!isGameRunning) return;
+
+            const numberDiv = event.target;
+            if (numberDiv.getAttribute('data-correct') === 'true') {
+                correctAnswer(numberDiv);
+            } else {
+                wrongAnswer(numberDiv);
+            }
+        }
+
+        function correctAnswer(numberDiv) {
+            correctSound.play();
+            feedbackMessage.textContent = 'ممتاز!';
+            numberDiv.style.animation = 'none';
+            numberDiv.style.opacity = '0';
+            numberDiv.style.transform = 'translate(-50%, -100%) scale(0.5)';
+            
+            solvedProblems++;
+            fishCountElement.textContent = solvedProblems;
+
+            if (solvedProblems >= totalProblemsPerLevel) {
+                if (levels[currentLevel + 1]) {
+                    setTimeout(() => {
+                        feedbackMessage.textContent = `أحسنت! تم الانتقال للمستوى ${currentLevel + 1}...`;
+                        currentLevel++;
+                        solvedProblems = 0;
+                        setTimeout(loadLevel, 2000);
+                    }, 1500);
+                } else {
+                    setTimeout(showEndScreen, 1500);
+                }
+            } else {
+                setTimeout(generateProblem, 1000);
+            }
+        }
+
+        function wrongAnswer(numberDiv) {
+            wrongSound.play();
+            feedbackMessage.textContent = 'حاول مرة أخرى!';
+            numberDiv.style.animation = 'none';
+            numberDiv.style.transform = 'scale(1.3) rotate(360deg)';
+            numberDiv.style.background = 'rgba(255, 0, 0, 0.3)';
+            setTimeout(() => {
+                numberDiv.style.transform = 'scale(1)';
+                numberDiv.style.background = 'rgba(255, 255, 255, 0.2)';
+                numberDiv.style.animation = `circular-float ${Math.random() * 8 + 5}s linear infinite`;
+                numberDiv.style.animationDirection = Math.random() > 0.5 ? 'normal' : 'reverse';
+            }, 500);
+        }
+
+        function showEndScreen() {
+            isGameRunning = false;
+            backgroundMusic.pause();
+            backgroundMusic.currentTime = 0;
+            gameScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            successSound.play();
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        startButton.addEventListener('click', startGame);
+        restartButton.addEventListener('click', startGame);
+    </script>
+</body>
+</html>

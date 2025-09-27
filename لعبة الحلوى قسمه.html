@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة قسم الحلوى</title>
+    <style>
+        :root {
+            --primary-color: #ff7e5f;
+            --secondary-color: #feb47b;
+            --background-dark: #3a2e3f;
+            --background-light: #5d4a6a;
+            --text-color-light: #f4f4f4;
+            --text-color-dark: #2c2c2c;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, var(--background-dark), var(--background-light));
+            color: var(--text-color-light);
+            text-align: center;
+            overflow: hidden;
+            user-select: none; /* يمنع تحديد النص */
+        }
+
+        .screen-container {
+            width: 90%;
+            max-width: 600px;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            padding: 2em;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .hidden {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        h1 {
+            font-size: 3em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+            margin-bottom: 0.5em;
+        }
+
+        h2 {
+            font-size: 2em;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        p {
+            font-size: 1.2em;
+            margin-bottom: 1.5em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1em;
+            margin-top: 1em;
+        }
+
+        .game-button {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 0.8em 2em;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .game-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Game Screen Specific Styles */
+        #game-screen {
+            justify-content: flex-start;
+            min-height: 80vh;
+            position: relative;
+        }
+
+        #game-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 1.5em;
+        }
+
+        #timer-bar {
+            width: 80%;
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 1em;
+        }
+
+        #timer-progress {
+            width: 100%;
+            height: 100%;
+            background-color: #32cd32;
+            transition: width linear;
+        }
+
+        #characters-container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-bottom: 2em;
+        }
+
+        .character-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1em;
+            background-color: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            min-width: 80px;
+            transition: transform 0.2s;
+        }
+
+        .character-zone img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-bottom: 0.5em;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .candy-pile-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1em;
+            margin-bottom: 2em;
+        }
+
+        .candy-piece {
+            font-size: 2.5em;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+        }
+
+        /* تنسيق قطعة الحلوى التي يتم سحبها */
+        .candy-piece.dragging {
+            position: fixed;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .candy-piece:active {
+            cursor: grabbing;
+        }
+
+        /* أنماط الأيقونات الهندسية */
+        .geometry-icon {
+            font-size: 2em;
+            margin-bottom: 0.2em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        #feedback-message {
+            font-size: 1.5em;
+            font-weight: bold;
+            min-height: 2em;
+        }
+
+        /* Tutorial Screen Specific Styles */
+        #tutorial-screen .tutorial-list {
+            text-align: right;
+            list-style: none;
+            padding: 0;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        #tutorial-screen .tutorial-list li::before {
+            content: '✅';
+            margin-left: 10px;
+        }
+
+        .tutorial-tips {
+            text-align: right;
+            list-style: none;
+            padding: 0;
+        }
+        .tutorial-tips li::before {
+            content: '💡';
+            margin-left: 10px;
+        }
+
+        /* End Screen Specific Styles */
+        #result-screen .message, #end-game-screen .message {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 1em;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen" class="screen-container">
+        <h1>🍬 لعبة قسم الحلوى</h1>
+        <p>ساعد الشخصيات في الحصول على حصص متساوية من الحلوى! اسحب القطع وضعها أمام كل شخصية بالتساوي.</p>
+        <div class="button-group">
+            <button id="start-game-btn" class="game-button">▶️ ابدأ اللعب</button>
+            <button id="show-tutorial-btn" class="game-button">ℹ️ طريقة اللعب</button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen-container hidden">
+        <div id="game-info">
+            <h2 id="game-title">قسّم قطع الحلوى بالتساوي بين الجميع!</h2>
+            <div id="timer-bar">
+                <div id="timer-progress"></div>
+            </div>
+            <div id="remaining-candies">المتبقي: </div>
+        </div>
+        
+        <div id="characters-container">
+            </div>
+
+        <div id="candy-pile-container">
+            </div>
+
+        <div id="feedback-message"></div>
+    </div>
+
+    <div id="tutorial-screen" class="screen-container hidden">
+        <h1>طريقة اللعب</h1>
+        <p>إليك كيفية اللعب:</p>
+        <ol class="tutorial-list">
+            <li>**الهدف:** مهمتك هي مساعدة جميع الشخصيات على الحصول على حصص متساوية من الحلوى.</li>
+            <li>**السحب والإفلات:** استخدم الفأرة (أو إصبعك إذا كنت على هاتف) لـ **سحب** قطع الحلوى من الكومة في الأسفل.</li>
+            <li>**التوزيع:** **أفلت** الحلوى أمام الشخصية التي تريد أن تعطيها قطعة.</li>
+            <li>**تجنب التفاوت:** انتبه جيداً! إذا أصبح لدى شخصية واحدة عدد قطع حلوى أكثر من الآخرين، ستظهر لك رسالة تحذيرية.</li>
+            <li>**الفوز:** تفوز في المستوى عندما توزع كل قطع الحلوى بالتساوي بين جميع الشخصيات قبل انتهاء الوقت.</li>
+        </ol>
+        <h2>نصائح للفوز</h2>
+        <ul class="tutorial-tips">
+            <li>**عدّ القطع:** انظر إلى عدد الحلوى المتبقي، وحاول تقسيمه على عدد الشخصيات لتتأكد من أنك تسير في الاتجاه الصحيح.</li>
+            <li>**راقب المؤقت:** لديك وقت محدود لإكمال المهمة. كلما كنت أسرع في التوزيع، زادت فرصتك بالفوز!</li>
+            <li>**توزيع عادل:** تأكد أن كل شخصية لديها نفس عدد القطع بالضبط عند نهاية التوزيع.</li>
+        </ul>
+        <button id="back-to-intro-btn" class="game-button">العودة للقائمة الرئيسية</button>
+    </div>
+
+    <div id="result-screen" class="screen-container hidden">
+        <h1 id="result-title"></h1>
+        <p id="result-message"></p>
+        <button id="next-level-btn" class="game-button hidden">المستوى التالي</button>
+        <button id="try-again-btn" class="game-button hidden">إعادة المحاولة</button>
+    </div>
+
+    <div id="end-game-screen" class="screen-container hidden">
+        <h1>أحسنت!</h1>
+        <p class="message">لقد أنهيت كل المستويات.</p>
+        <p class="message">المشاركة ممتعة عندما يكون العدل أساسها ❤️</p>
+        <div class="button-group">
+            <button id="restart-game-btn" class="game-button">🔄 إعادة اللعب</button>
+            <button id="return-to-intro-btn" class="game-button">🏠 العودة للقائمة الرئيسية</button>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const tutorialScreen = document.getElementById('tutorial-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const endGameScreen = document.getElementById('end-game-screen');
+        const charactersContainer = document.getElementById('characters-container');
+        const candyPileContainer = document.getElementById('candy-pile-container');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const remainingCandiesElement = document.getElementById('remaining-candies');
+        const timerProgressBar = document.getElementById('timer-progress');
+        
+        // Game State Variables
+        const characters = [
+            { name: "ليلى", img: "https://i.ibb.co/L5c75T1/girl1.png", candies: 0, icon: '🔺' },
+            { name: "سالم", img: "https://i.ibb.co/30k2gYF/boy1.png", candies: 0, icon: '🔷' },
+            { name: "نور", img: "https://i.ibb.co/z6B5n3x/girl2.png", candies: 0, icon: '🟢' }
+        ];
+
+        let totalLevels = 3;
+        let currentLevel = 1;
+        let totalCandies = 0;
+        let candiesInPlay = 0;
+        let timeLeft = 0;
+        let timerInterval;
+
+        // Game Levels Data
+        const levelsData = {
+            1: { charactersCount: 2, totalCandies: 10, timeLimit: 20 },
+            2: { charactersCount: 3, totalCandies: 15, timeLimit: 25 },
+            3: { charactersCount: 3, totalCandies: 18, timeLimit: 30 }
+        };
+
+        // UI Functions
+        function showScreen(screenId) {
+            const screens = [introScreen, gameScreen, tutorialScreen, resultScreen, endGameScreen];
+            screens.forEach(screen => {
+                screen.classList.add('hidden');
+                screen.style.pointerEvents = 'none';
+            });
+            const targetScreen = document.getElementById(screenId);
+            targetScreen.classList.remove('hidden');
+            targetScreen.style.pointerEvents = 'auto';
+        }
+
+        // Game Logic Functions
+        function startGame() {
+            currentLevel = 1;
+            loadLevel(currentLevel);
+        }
+
+        function loadLevel(level) {
+            const levelConfig = levelsData[level];
+            const activeCharacters = characters.slice(0, levelConfig.charactersCount);
+            totalCandies = levelConfig.totalCandies;
+            candiesInPlay = totalCandies;
+            timeLeft = levelConfig.timeLimit;
+            
+            resetGame();
+            updateGameInfo();
+            renderCharacters(activeCharacters);
+            renderCandies();
+            startTimer();
+            showScreen('game-screen');
+        }
+
+        function resetGame() {
+            characters.forEach(char => char.candies = 0);
+            charactersContainer.innerHTML = '';
+            candyPileContainer.innerHTML = '';
+            feedbackMessage.textContent = '';
+            document.getElementById('next-level-btn').classList.add('hidden');
+            document.getElementById('try-again-btn').classList.add('hidden');
+            stopTimer();
+        }
+
+        function renderCharacters(activeChars) {
+            charactersContainer.innerHTML = '';
+            activeChars.forEach(char => {
+                const charZone = document.createElement('div');
+                charZone.classList.add('character-zone');
+                charZone.innerHTML = `
+                    <div class="geometry-icon">${char.icon}</div>
+                    <img src="${char.img}" alt="${char.name}">
+                    <span id="score-${char.name}">${char.name}: 0</span>
+                `;
+                charZone.dataset.name = char.name;
+                charactersContainer.appendChild(charZone);
+            });
+            setupDragAndDrop();
+        }
+
+        function renderCandies() {
+            candyPileContainer.innerHTML = '';
+            for (let i = 0; i < totalCandies; i++) {
+                const candy = document.createElement('div');
+                candy.classList.add('candy-piece');
+                candy.textContent = '🍭';
+                candyPileContainer.appendChild(candy);
+            }
+        }
+
+        function updateGameInfo() {
+            remainingCandiesElement.textContent = `المتبقي: ${candiesInPlay}`;
+            characters.forEach(char => {
+                const scoreElement = document.getElementById(`score-${char.name}`);
+                if (scoreElement) {
+                    scoreElement.textContent = `${char.name}: ${char.candies}`;
+                }
+            });
+        }
+
+        function startTimer() {
+            stopTimer();
+            timerProgressBar.style.width = '100%';
+            timerProgressBar.style.backgroundColor = '#32cd32';
+            timerProgressBar.style.transition = `width ${timeLeft}s linear`;
+            
+            setTimeout(() => {
+                timerProgressBar.style.width = '0%';
+            }, 100);
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 5) {
+                    timerProgressBar.style.backgroundColor = '#ff4500';
+                }
+                if (timeLeft <= 0) {
+                    checkWinLose();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function checkWinLose() {
+            stopTimer();
+            const levelConfig = levelsData[currentLevel];
+            const activeChars = characters.slice(0, levelConfig.charactersCount);
+            
+            let isDistributionEqual = false;
+            if (activeChars.length > 0) {
+                const firstCandyCount = activeChars[0].candies;
+                isDistributionEqual = activeChars.every(char => char.candies === firstCandyCount);
+            }
+
+            const resultTitle = document.getElementById('result-title');
+            const resultMessage = document.getElementById('result-message');
+            const nextLevelBtn = document.getElementById('next-level-btn');
+            const tryAgainBtn = document.getElementById('try-again-btn');
+
+            if (isDistributionEqual && candiesInPlay === 0) {
+                resultTitle.textContent = 'رائع 🎉';
+                resultMessage.textContent = 'لقد وزّعت الحلوى بالتساوي! كل شخصية حصلت على نفس العدد من القطع!';
+                nextLevelBtn.classList.remove('hidden');
+                tryAgainBtn.classList.add('hidden');
+                
+                if (currentLevel < totalLevels) {
+                    nextLevelBtn.textContent = `المستوى التالي`;
+                    nextLevelBtn.onclick = () => {
+                        currentLevel++;
+                        loadLevel(currentLevel);
+                    };
+                } else {
+                    nextLevelBtn.classList.add('hidden');
+                    showScreen('end-game-screen');
+                    return;
+                }
+            } else {
+                resultTitle.textContent = 'للأسف! 😢';
+                resultMessage.textContent = 'لم تتساوَ الحصص. حاول مرة أخرى.';
+                nextLevelBtn.classList.add('hidden');
+                tryAgainBtn.classList.remove('hidden');
+                tryAgainBtn.onclick = () => loadLevel(currentLevel);
+            }
+
+            showScreen('result-screen');
+        }
+
+        function updateFeedback() {
+            const activeChars = characters.slice(0, levelsData[currentLevel].charactersCount);
+            if (candiesInPlay === 0) {
+                checkWinLose();
+                return;
+            }
+
+            const candyCounts = activeChars.map(char => char.candies);
+            const isAllEqual = candyCounts.every(count => count === candyCounts[0]);
+            
+            if (isAllEqual && candyCounts[0] > 0) {
+                feedbackMessage.textContent = "جيد! الجميع متساوون الآن.";
+            } else if (!isAllEqual) {
+                feedbackMessage.textContent = "انتبه! التوزيع غير متساوٍ.";
+            } else {
+                feedbackMessage.textContent = "";
+            }
+        }
+
+        // Mouse and Touch Drag and Drop Logic
+        let draggedCandy = null;
+        let originalCandyElement = null;
+
+        function setupDragAndDrop() {
+            const candyPieces = document.querySelectorAll('.candy-piece');
+            
+            // إزالة المستمعات القديمة لمنع التكرار
+            candyPieces.forEach(candy => {
+                candy.removeEventListener('mousedown', handleMouseDown);
+                candy.removeEventListener('touchstart', handleMouseDown);
+            });
+
+            // إضافة المستمعات الجديدة
+            candyPieces.forEach(candy => {
+                candy.addEventListener('mousedown', handleMouseDown);
+                candy.addEventListener('touchstart', handleMouseDown);
+            });
+            
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.removeEventListener('touchmove', handleMouseMove);
+            document.removeEventListener('mouseup', handleMouseUp);
+            document.removeEventListener('touchend', handleMouseUp);
+
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('touchmove', handleMouseMove);
+            document.addEventListener('mouseup', handleMouseUp);
+            document.addEventListener('touchend', handleMouseUp);
+        }
+
+        function handleMouseDown(e) {
+            if (e.target.classList.contains('candy-piece')) {
+                e.preventDefault();
+                
+                originalCandyElement = e.target;
+                
+                // لضمان أن الحلوى الأصلية لا تزال جزءًا من DOM
+                if (originalCandyElement.parentNode === candyPileContainer) {
+                    originalCandyElement.style.opacity = '0';
+                    
+                    draggedCandy = originalCandyElement.cloneNode(true);
+                    draggedCandy.classList.add('dragging');
+                    draggedCandy.style.opacity = '1';
+                    document.body.appendChild(draggedCandy);
+                    
+                    const clientX = e.clientX || e.touches[0].clientX;
+                    const clientY = e.clientY || e.touches[0].clientY;
+                    draggedCandy.style.left = `${clientX - draggedCandy.offsetWidth / 2}px`;
+                    draggedCandy.style.top = `${clientY - draggedCandy.offsetHeight / 2}px`;
+
+                    document.body.style.cursor = 'grabbing';
+                }
+            }
+        }
+
+        function handleMouseMove(e) {
+            if (draggedCandy) {
+                const clientX = e.clientX || e.touches[0].clientX;
+                const clientY = e.clientY || e.touches[0].clientY;
+                draggedCandy.style.left = `${clientX - draggedCandy.offsetWidth / 2}px`;
+                draggedCandy.style.top = `${clientY - draggedCandy.offsetHeight / 2}px`;
+            }
+        }
+
+        function handleMouseUp(e) {
+            if (draggedCandy) {
+                let droppedOnZone = false;
+                const clientX = e.clientX || (e.changedTouches ? e.changedTouches[0].clientX : null);
+                const clientY = e.clientY || (e.changedTouches ? e.changedTouches[0].clientY : null);
+
+                document.querySelectorAll('.character-zone').forEach(zone => {
+                    const rect = zone.getBoundingClientRect();
+                    if (clientX > rect.left && clientX < rect.right && clientY > rect.top && clientY < rect.bottom) {
+                        droppedOnZone = true;
+                        const charName = zone.dataset.name;
+                        const character = characters.find(c => c.name === charName);
+                        if (character) {
+                            character.candies++;
+                            candiesInPlay--;
+                            
+                            const newCandy = document.createElement('div');
+                            newCandy.classList.add('candy-piece');
+                            newCandy.textContent = '🍭';
+                            zone.appendChild(newCandy);
+                            
+                            feedbackMessage.textContent = `${character.name} حصل على قطعة!`;
+                            
+                            // إزالة قطعة الحلوى الأصلية من كومة الحلوى
+                            if (originalCandyElement && originalCandyElement.parentNode) {
+                                originalCandyElement.remove();
+                            }
+                        }
+                    }
+                });
+
+                if (!droppedOnZone) {
+                    // إذا لم يتم الإفلات، أعد إظهار القطعة الأصلية
+                    if (originalCandyElement) {
+                        originalCandyElement.style.opacity = '1';
+                    }
+                }
+                
+                // إزالة الحلوى التي تم سحبها من المؤشر
+                draggedCandy.remove();
+                draggedCandy = null;
+                originalCandyElement = null;
+
+                document.body.style.cursor = 'default';
+                updateGameInfo();
+                updateFeedback();
+            }
+        }
+        
+        // Event Listeners for UI Navigation
+        document.getElementById('start-game-btn').addEventListener('click', startGame);
+        document.getElementById('show-tutorial-btn').addEventListener('click', () => showScreen('tutorial-screen'));
+        document.getElementById('back-to-intro-btn').addEventListener('click', () => showScreen('intro-screen'));
+        document.getElementById('restart-game-btn').addEventListener('click', startGame);
+        document.getElementById('return-to-intro-btn').addEventListener('click', () => showScreen('intro-screen'));
+    </script>
+</body>
+</html>
